@@ -9,6 +9,7 @@ This is a pure build-time package. It has no runtime browser code and no depende
 Install the core engine alongside a theme package:
 
 ```bash
+# or equivalent for your package manager
 pnpm add @anoyomoose/q2-fresh-paint-core @anoyomoose/q2-fresh-paint-md3e
 ```
 
@@ -109,9 +110,11 @@ export function myTheme(): ThemeDescriptor {
 
 ### Component Override Resolution
 
-Override files are placed at `theme/components/QBtn.scss` (not in a subdirectory). The filename must match the Quasar component name exactly.
+Using the `QBtn` component as example:
 
-This works because the engine registers a custom Sass importer that intercepts Quasar's own component files. When Sass resolves a path like `components/QBtn/QBtn.sass`, the importer:
+Override files are placed in `theme/components/QBtn.scss`. The filename must match the Quasar component name exactly, with either `.scss` or `.sass` extension.
+
+**In development mode** the engine registers a custom Sass importer that intercepts Quasar's own component files. When Sass resolves a path like `components/QBtn/QBtn.sass`, the importer:
 
 1. Reads the original component Sass content
 2. Appends `@import` statements for each theme's override file
@@ -119,7 +122,13 @@ This works because the engine registers a custom Sass importer that intercepts Q
 
 The original file's directory context is preserved, so Quasar's own `@import` statements within the component still resolve correctly. The override file is appended *after* the original, so its CSS rules take precedence by source order.
 
-Override files can use `.scss` or `.sass` syntax — the engine handles the `@import` syntax correctly regardless of the original file's format.
+**In distribution mode** it doesn't actually matter. When the distribution sass is seen by the transform hook, it appends all the theme CSS. However, it is still a good structure to follow.
+
+### Development mode
+
+One way to develop themes is to have the full Quasar source available, and install your theme package in link mode with (p)npm. That way the importer will do its job slightly differently and you can run Quasar source's built-in UI playground to systematically check your work. You will still have to constantly rebuild your package and restart the dev server for various changes to take effect, but it is still an easy way to work.
+
+Of course, if you're developing inside your own web project, you can create a very basic package and then use "user overrides" (see below) to style any component directly from your tree, before copying the final version into your actual package. You'll likely still have to restart the dev server regularly.
 
 ### Variable Priority
 
