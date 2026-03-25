@@ -222,12 +222,16 @@ export function freshPaint(options: FreshPaintOptions): Plugin {
     transform(code: string, id: string) {
       const cleanId = id.split('?')[0]
 
-      // Only process .sass and .scss files
-      if (!/\.(sass|scss)$/.test(cleanId)) {
+      // Only process .sass and .scss files — including Vue <style lang="scss"> blocks
+      // where the query string contains lang.scss or lang.sass
+      const query = id.includes('?') ? id.split('?')[1] : ''
+      const isSassFile = /\.(sass|scss)$/.test(cleanId)
+      const isVueSassStyle = query.includes('lang.scss') || query.includes('lang.sass')
+      if (!isSassFile && !isVueSassStyle) {
         return null
       }
 
-      const isSass = cleanId.endsWith('.sass')
+      const isSass = cleanId.endsWith('.sass') || (isVueSassStyle && query.includes('lang.sass'))
       let result = code
 
       // Job 1: Inject theme variables before Quasar's defaults
