@@ -243,9 +243,13 @@ export function freshPaint(options: FreshPaintOptions): Plugin {
           result = result.substring(0, insertAt) + imports + '\n' + result.substring(insertAt)
         }
 
-        // Append base theme files (CSS custom properties) to the main CSS entry.
-        // Detected by: has Quasar variable import AND references component imports.
-        if (baseThemeFiles.length > 0 && /components\//.test(code)) {
+        // Append base theme files (CSS custom properties) to Quasar's main CSS entry.
+        // Detected by file path: src/css/index.sass (monorepo/source) or
+        // dist/quasar.sass (npm install). Falls back to content check for
+        // component imports in case of non-standard setups.
+        const isQuasarEntry = /quasar\/(src\/css\/index|dist\/quasar)\.sass$/.test(cleanId)
+          || /components\//.test(code)
+        if (baseThemeFiles.length > 0 && isQuasarEntry) {
           const baseImports = baseThemeFiles
             .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
             .join('')
