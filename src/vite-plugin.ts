@@ -55,6 +55,9 @@ export function freshPaint(options: FreshPaintOptions): Plugin {
   // Component overrides: component name → array of override file paths (one per theme)
   let componentOverrides: Map<string, string[]> = new Map()
 
+  // All component override files in order (for dist/bundled mode fallback)
+  let allComponentOverrideFiles: string[] = []
+
   // Base theme files — array of paths, one per theme (appended to index.sass)
   let baseThemeFiles: string[] = []
 
@@ -138,6 +141,7 @@ export function freshPaint(options: FreshPaintOptions): Plugin {
       // Reset collections
       themeImports = []
       componentOverrides = new Map()
+      allComponentOverrideFiles = []
       baseThemeFiles = []
 
       // Process each theme in order
@@ -217,6 +221,13 @@ export function freshPaint(options: FreshPaintOptions): Plugin {
           baseThemeFiles.push(baseFile)
         }
       }
+
+      // Build a flat list of all component override files for the dist mode
+      // fallback (appending to the Quasar entry file when the Sass importer
+      // can't intercept individual component files).
+      for (const paths of componentOverrides.values()) {
+        allComponentOverrideFiles.push(...paths)
+      }
     },
 
     transform(code: string, id: string) {
@@ -247,17 +258,40 @@ export function freshPaint(options: FreshPaintOptions): Plugin {
           result = result.substring(0, insertAt) + imports + '\n' + result.substring(insertAt)
         }
 
-        // Append base theme files (CSS custom properties) to Quasar's main CSS entry.
-        // Detected by file path: src/css/index.sass (monorepo/source) or
-        // dist/quasar.sass (npm install). Falls back to content check for
-        // component imports in case of non-standard setups.
-        const isQuasarEntry = /quasar\/(src\/css\/index|dist\/quasar)\.sass$/.test(cleanId)
+        // Append base theme files and (in dist mode) component overrides to
+        // Quasar's main CSS entry.
+        //
+        // Source mode: src/css/index.sass imports individual component files —
+        //   the Sass importer handles component overrides, we just append base.
+        // Dist mode: dist/quasar.sass is a monolithic bundle — no individual
+        //   component files to intercept, so we append BOTH component overrides
+        //   AND base files. Source order means overrides win.
+        const isQuasarSourceEntry = /quasar\/src\/css\/index\.sass$/.test(cleanId)
           || /components\//.test(code)
-        if (baseThemeFiles.length > 0 && isQuasarEntry) {
-          const baseImports = baseThemeFiles
-            .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
-            .join('')
-          result += baseImports
+        const isQuasarDistEntry = /quasar\/dist\/quasar\.sass$/.test(cleanId)
+
+        if (isQuasarDistEntry) {
+          // Dist mode: append all component overrides then base files
+          if (allComponentOverrideFiles.length > 0) {
+            const overrideImports = allComponentOverrideFiles
+              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
+              .join('')
+            result += overrideImports
+          }
+          if (baseThemeFiles.length > 0) {
+            const baseImports = baseThemeFiles
+              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
+              .join('')
+            result += baseImports
+          }
+        } else if (isQuasarSourceEntry) {
+          // Source mode: only append base files (importer handles components)
+          if (baseThemeFiles.length > 0) {
+            const baseImports = baseThemeFiles
+              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
+              .join('')
+            result += baseImports
+          }
         }
       }
 
