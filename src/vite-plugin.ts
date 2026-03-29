@@ -1,7 +1,16 @@
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Plugin, ResolvedConfig } from 'vite'
+// Use inline types to avoid version mismatches when the consumer has a
+// different vite version than what we built against.
+interface VitePlugin {
+  name: string
+  enforce?: 'pre' | 'post'
+  config?: () => any
+  configResolved?: (config: any) => void
+  transform?: (code: string, id: string) => { code: string; map: null } | null
+  buildEnd?: () => void
+}
 
 import { resolveStyleFile } from './utils.js'
 
@@ -44,7 +53,7 @@ function collectComponentOverrides(dir: string): Map<string, string> {
   return overrides
 }
 
-export function freshPaint(options: FreshPaintOptions): Plugin {
+export function freshPaint(options: FreshPaintOptions): VitePlugin {
   let appDir: string
   let userThemeBaseDir: string
   let hasEverMatchedQuasarImport = false
@@ -128,7 +137,7 @@ export function freshPaint(options: FreshPaintOptions): Plugin {
       }
     },
 
-    configResolved(config: ResolvedConfig) {
+    configResolved(config: any) {
       appDir = config.root
       userThemeBaseDir = resolve(appDir, options.userThemeDir ?? 'src/theme')
 
