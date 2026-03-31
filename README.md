@@ -70,7 +70,7 @@ interface ThemeDescriptor {
 |---|---|
 | `name` | Unique identifier. Determines the user override subdirectory (`src/theme/<name>/`) and the generated variables filename (`.quasar/theme.<name>.scss`). |
 | `dir` | Absolute path to the directory containing the theme's SCSS files. Must contain some combination of `variables.scss`, `base.scss`, and a `components/` subdirectory. |
-| `generateVariables` | Optional function called at build time. Its return value (a string of Sass content) is written to `.quasar/theme.<name>.scss` and included in the variable import chain. Useful for computed values like palette generation from a source color. |
+| `generateVariables` | Optional function called at build time. Its return value (a string of Sass content) is written to `.quasar/theme.<name>.scss` and included in the variable import chain. |
 
 ## Building Themes
 
@@ -114,19 +114,11 @@ Using the `QBtn` component as example:
 
 Override files are placed in `theme/components/QBtn.scss`. The filename must match the Quasar component name exactly, with either `.scss` or `.sass` extension.
 
-**In development mode** the engine registers a custom Sass importer that intercepts Quasar's own component files. When Sass resolves a path like `components/QBtn/QBtn.sass`, the importer:
-
-1. Reads the original component Sass content
-2. Appends `@import` statements for each theme's override file
-3. Returns the combined content to Sass
-
-The original file's directory context is preserved, so Quasar's own `@import` statements within the component still resolve correctly. The override file is appended *after* the original, so its CSS rules take precedence by source order.
-
-**In distribution mode** it doesn't actually matter. When the distribution sass is seen by the transform hook, it appends all the theme CSS. However, it is still a good structure to follow.
+The engine appends all component override imports to Quasar's main CSS entry point (either `src/css/index.sass` in source mode or `dist/quasar.sass` in dist mode). Override CSS comes after all original component CSS, so it takes precedence by source order. This works identically in both source and dist modes.
 
 ### Development mode
 
-One way to develop themes is to have the full Quasar source available, and install your theme package in link mode with (p)npm. That way the importer will do its job slightly differently and you can run Quasar source's built-in UI playground to systematically check your work. You will still have to constantly rebuild your package and restart the dev server for various changes to take effect, but it is still an easy way to work.
+One way to develop themes is to have the full Quasar source available, and install your theme package in link mode with (p)npm. You can then run Quasar source's built-in UI playground to systematically check your work. You will still have to constantly rebuild your package and restart the dev server for various changes to take effect, but it is still an easy way to work. The theming engine works identically in source and dist modes.
 
 Of course, if you're developing inside your own web project, you can create a very basic package and then use "user overrides" (see below) to style any component directly from your tree, before copying the final version into your actual package. You'll likely still have to restart the dev server regularly.
 
@@ -148,11 +140,11 @@ Since `!default` means "only set if not yet defined," earlier definitions win fo
 
 The three user variable files serve different purposes:
 
-- **`variables.pre.scss`** — imported before the generated palette. Use this to override individual generated tokens (e.g., force `$md3-primary` to a specific value while letting the rest of the palette generate normally). Use `!default` so `quasar.variables.scss` can still win.
+- **`variables.pre.scss`** — imported before the generated tokens. Use this to override individual generated tokens (e.g., force a token to a specific value while letting the rest of the tokens generate normally). Use `!default` so `quasar.variables.scss` can still win.
 
 - **`variables.scss`** — imported after generated variables but before the package's own variables. Can reference generated tokens (e.g., `$md3-primary`). Use `!default` to override the package's default mappings while preserving the fallback chain.
 
-- **`variables.post.scss`** — imported after everything. Can reference all tokens from all sources — generated palette, package variables, shape tokens, motion tokens, everything. Use hard assignments (no `!default`) here, since all variables are already defined by this point.
+- **`variables.post.scss`** — imported after everything. Can reference all tokens from all sources — generated tokens, package variables, shape tokens, motion tokens, everything. Use hard assignments (no `!default`) here, since all variables are already defined by this point.
 
 All three files are optional. Most users will only need `variables.post.scss` (to tweak fully-resolved values) or `variables.scss` (to remap how generated tokens are applied).
 
@@ -279,7 +271,7 @@ For each theme, place overrides in a subdirectory matching the theme's `name`:
 
 ```
 src/theme/<themeName>/
-  variables.pre.scss      — before generated palette (optional)
+  variables.pre.scss      — before generated tokens (optional)
   variables.scss          — after generated, before package (optional)
   variables.post.scss     — after package variables (optional)
   base.scss               — replaces the theme's base stylesheet

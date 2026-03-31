@@ -1,12 +1,10 @@
-import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync, readdirSync } from 'node:fs'
 import { resolve, basename } from 'node:path'
-import { fileURLToPath } from 'node:url'
 // Use inline types to avoid version mismatches when the consumer has a
 // different vite version than what we built against.
 interface VitePlugin {
   name: string
   enforce?: 'pre' | 'post'
-  config?: () => any
   configResolved?: (config: any) => void
   transform?: (code: string, id: string) => { code: string; map: null } | null
   buildEnd?: () => void
@@ -33,9 +31,6 @@ export interface FreshPaintOptions {
 // Regex to detect Quasar's prepended variables import (both .sass and .scss syntax)
 const quasarVarsImportRe = /@import\s+['"].*quasar\/src\/css\/variables\.sass['"]\s*;?\s*\n/
 
-// Regex to detect a Quasar component Sass file by its resolved absolute path
-const componentPathRe = /\/components\/[\w-]+\/(Q\w+)\.(sass|scss)$/
-
 /**
  * Collect all component override files from a directory.
  * Returns a map of component name → file path.
@@ -61,10 +56,7 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
   // Theme variable import paths (set in configResolved)
   let themeImports: string[] = []
 
-  // Component overrides: component name → array of override file paths (one per theme)
-  let componentOverrides: Map<string, string[]> = new Map()
-
-  // All component override files in order (for dist/bundled mode fallback)
+  // All component override files in order (appended to Quasar's main CSS entry)
   let allComponentOverrideFiles: string[] = []
 
   // Base theme files — array of paths, one per theme (appended to index.sass)
@@ -73,69 +65,6 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
   return {
     name: 'vite:fresh-paint',
     enforce: 'pre',
-
-    config() {
-      // Job 2: Register a custom Sass importer for per-component overrides.
-      // Vite does `sassOptions.importer ??= internalImporter`, so setting it here
-      // takes priority. When we return null, Sass falls through to the importers
-      // array where Vite's internal importer handles the URL normally.
-      const themeImporter = {
-        canonicalize(url: string) {
-          // URLs arrive as fully resolved file:// URLs from Vite's internal importer.
-          // Check if this is a Quasar component file we have an override for.
-          if (!url.startsWith('file://')) return null
-
-          const filePath = fileURLToPath(url)
-          const match = filePath.match(componentPathRe)
-          if (!match) return null
-
-          const componentName = match[1] // e.g. "QBtn"
-          if (!componentOverrides.has(componentName) || componentOverrides.get(componentName)!.length === 0) return null
-
-          // Claim this URL — use the original file:// URL so nested @imports
-          // resolve correctly relative to the original file's directory.
-          return new URL(url)
-        },
-
-        load(canonicalUrl: URL) {
-          const filePath = fileURLToPath(canonicalUrl)
-          const match = filePath.match(componentPathRe)
-          if (!match) return null
-
-          const componentName = match[1]
-          const ext = match[2] // 'sass' or 'scss'
-          const overridePaths = componentOverrides.get(componentName)
-          if (!overridePaths || overridePaths.length === 0) return null
-
-          // Read the original component Sass file
-          const originalContent = readFileSync(filePath, 'utf-8')
-
-          // Append @import statements for all theme override files.
-          // This lets Sass handle syntax detection by file extension —
-          // the original might be .sass (indented) while the override is .scss.
-          const isSass = ext === 'sass'
-          const imports = overridePaths.map(p => {
-            return isSass ? `\n@import '${p}'` : `\n@import '${p}';`
-          }).join('')
-
-          return {
-            contents: originalContent + imports,
-            syntax: isSass ? 'indented' as const : 'scss' as const,
-            sourceMapUrl: canonicalUrl,
-          }
-        },
-
-      }
-
-      return {
-        css: {
-          preprocessorOptions: {
-            sass: { importer: themeImporter },
-            scss: { importer: themeImporter },
-          },
-        },
-      }
-    },
 
     configResolved(config: any) {
       appDir = config.root
@@ -149,7 +78,6 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
 
       // Reset collections
       themeImports = []
-      componentOverrides = new Map()
       allComponentOverrideFiles = []
       baseThemeFiles = []
 
@@ -167,14 +95,14 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
         // Build variable imports for this theme.
         // Three user override points surround the generated and package variables:
         //
-        //   1. variables.pre.scss   — before generated vars (override raw palette tokens)
-        //   2. (generated vars)     — palette tokens from generateVariables()
-        //   3. variables.scss       — after generated, before package (reference palette tokens,
+        //   1. variables.pre.scss   — before generated vars (override generated tokens)
+        //   2. (generated vars)     — tokens from generateVariables()
+        //   3. variables.scss       — after generated, before package (reference generated tokens,
         //                             override package mappings with !default)
         //   4. (package vars)       — theme's own variable definitions
         //   5. variables.post.scss  — after everything (reference all tokens, hard assignments)
 
-        // 1. User pre-variables (before generated — for overriding raw palette tokens)
+        // 1. User pre-variables (before generated — for overriding generated tokens)
         const userPreVarsFile = resolveStyleFile(userThemeDir, 'variables.pre')
         if (userPreVarsFile) {
           themeImports.push(userPreVarsFile)
@@ -203,22 +131,16 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
           themeImports.push(userPostVarsFile)
         }
 
-        // Job 2: Collect component override files for the Sass importer.
+        // Collect component override files.
         // Per theme: user overrides replace package overrides (not both included).
         const pkgOverrides = collectComponentOverrides(resolve(theme.dir, 'components'))
         const userOverrides = collectComponentOverrides(resolve(userThemeDir, 'components'))
 
-        // Merge: for each component that has an override in this theme,
-        // add the chosen path (user wins over package) to the component's array.
         const allComponentNames = new Set([...pkgOverrides.keys(), ...userOverrides.keys()])
         for (const name of allComponentNames) {
-          // User replaces package within this theme
           const chosenPath = userOverrides.get(name) ?? pkgOverrides.get(name)
           if (chosenPath) {
-            if (!componentOverrides.has(name)) {
-              componentOverrides.set(name, [])
-            }
-            componentOverrides.get(name)!.push(chosenPath)
+            allComponentOverrideFiles.push(chosenPath)
           }
         }
 
@@ -229,13 +151,6 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
         if (baseFile) {
           baseThemeFiles.push(baseFile)
         }
-      }
-
-      // Build a flat list of all component override files for the dist mode
-      // fallback (appending to the Quasar entry file when the Sass importer
-      // can't intercept individual component files).
-      for (const paths of componentOverrides.values()) {
-        allComponentOverrideFiles.push(...paths)
       }
     },
 
@@ -267,34 +182,20 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
           result = result.substring(0, insertAt) + imports + '\n' + result.substring(insertAt)
         }
 
-        // Append base theme files and (in dist mode) component overrides to
-        // Quasar's main CSS entry.
-        //
-        // Source mode: src/css/index.sass imports individual component files —
-        //   the Sass importer handles component overrides, we just append base.
-        // Dist mode: dist/quasar.sass is a monolithic bundle — no individual
-        //   component files to intercept, so we append BOTH component overrides
-        //   AND base files. Source order means overrides win.
-        const isQuasarSourceEntry = /quasar\/src\/css\/index\.sass$/.test(cleanId)
+        // Append component overrides and base theme files to Quasar's main
+        // CSS entry. Override CSS comes after all original component CSS, so it
+        // wins by source order. This works identically for both source mode
+        // (src/css/index.sass) and dist mode (dist/quasar.sass).
+        const isQuasarEntry = /quasar\/(src\/css\/index|dist\/quasar)\.sass$/.test(cleanId)
           || /components\//.test(code)
-        const isQuasarDistEntry = /quasar\/dist\/quasar\.sass$/.test(cleanId)
 
-        if (isQuasarDistEntry) {
-          // Dist mode: append all component overrides then base files
+        if (isQuasarEntry) {
           if (allComponentOverrideFiles.length > 0) {
             const overrideImports = allComponentOverrideFiles
               .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
               .join('')
             result += overrideImports
           }
-          if (baseThemeFiles.length > 0) {
-            const baseImports = baseThemeFiles
-              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
-              .join('')
-            result += baseImports
-          }
-        } else if (isQuasarSourceEntry) {
-          // Source mode: only append base files (importer handles components)
           if (baseThemeFiles.length > 0) {
             const baseImports = baseThemeFiles
               .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
