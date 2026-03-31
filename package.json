@@ -1,6 +1,6 @@
 {
   "name": "@anoyomoose/q2-fresh-paint-core",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Quasar theming engine — Vite plugin for Sass-based theme overrides",
   "license": "MIT",
   "type": "module",
