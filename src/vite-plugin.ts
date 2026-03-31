@@ -21,6 +21,14 @@ export interface ThemeDescriptor {
   dir: string
   /** Optional: returns Sass variable content, written to .quasar/theme.<name>.scss */
   generateVariables?: () => string
+  /**
+   * Regexes to strip from Quasar's Sass source before compilation.
+   * Applied to the Quasar entry file (dist mode) and to individually
+   * imported Quasar source files (source mode) via a Sass importer.
+   * Use Sass/indented syntax — regexes run on raw Sass, not compiled CSS.
+   * Line endings are normalized to \n before matching.
+   */
+  stripRules?: RegExp[]
 }
 
 export interface FreshPaintOptions {
@@ -28,13 +36,6 @@ export interface FreshPaintOptions {
   themes: ThemeDescriptor[]
   /** Base directory for user overrides. Default: 'src/theme' (relative to app root) */
   userThemeDir?: string
-  /**
-   * Regexes to strip from Quasar's Sass source before compilation.
-   * Applied to the Quasar entry file (dist mode) and to individually
-   * imported Quasar source files (source mode) via a Sass importer.
-   * Use Sass/indented syntax in the regexes — they run on raw Sass, not compiled CSS.
-   */
-  stripRules?: RegExp[]
 }
 
 // Regex to detect Quasar's prepended variables import (both .sass and .scss syntax)
@@ -75,7 +76,8 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
   let userThemeBaseDir: string
   let hasEverMatchedQuasarImport = false
 
-  const stripRules = options.stripRules ?? []
+  // Collect strip rules from all themes
+  const stripRules = options.themes.flatMap(t => t.stripRules ?? [])
 
   // Theme variable import paths (set in configResolved)
   let themeImports: string[] = []
