@@ -1,10 +1,12 @@
-import { existsSync, mkdirSync, writeFileSync, readdirSync } from 'node:fs'
-import { resolve, basename } from 'node:path'
+import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
+import { resolve, dirname, basename } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 // Use inline types to avoid version mismatches when the consumer has a
 // different vite version than what we built against.
 interface VitePlugin {
   name: string
   enforce?: 'pre' | 'post'
+  config?: () => any
   configResolved?: (config: any) => void
   transform?: (code: string, id: string) => { code: string; map: null } | null
   buildEnd?: () => void
@@ -26,10 +28,30 @@ export interface FreshPaintOptions {
   themes: ThemeDescriptor[]
   /** Base directory for user overrides. Default: 'src/theme' (relative to app root) */
   userThemeDir?: string
+  /**
+   * Regexes to strip from Quasar's Sass source before compilation.
+   * Applied to the Quasar entry file (dist mode) and to individually
+   * imported Quasar source files (source mode) via a Sass importer.
+   * Use Sass/indented syntax in the regexes — they run on raw Sass, not compiled CSS.
+   */
+  stripRules?: RegExp[]
 }
 
 // Regex to detect Quasar's prepended variables import (both .sass and .scss syntax)
 const quasarVarsImportRe = /@import\s+['"].*quasar\/src\/css\/variables\.sass['"]\s*;?\s*\n/
+
+/**
+ * Apply strip rules to a string. Normalizes \r\n to \n first so that
+ * Sass-syntax regexes work regardless of the file's line endings.
+ * Returns the modified string, or the original if nothing matched.
+ */
+function applyStripRules(content: string, rules: RegExp[]): string {
+  let result = content.replace(/\r\n/g, '\n')
+  for (const rule of rules) {
+    result = result.replace(rule, '')
+  }
+  return result
+}
 
 /**
  * Collect all component override files from a directory.
@@ -53,6 +75,8 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
   let userThemeBaseDir: string
   let hasEverMatchedQuasarImport = false
 
+  const stripRules = options.stripRules ?? []
+
   // Theme variable import paths (set in configResolved)
   let themeImports: string[] = []
 
@@ -65,6 +89,75 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
   return {
     name: 'vite:fresh-paint',
     enforce: 'pre',
+
+    config() {
+      // Only register the Sass importer if there are strip rules to apply.
+      // In source mode, Quasar's index.sass @imports individual files (like
+      // core/dark.sass) which are resolved by the Sass compiler internally —
+      // the transform hook never sees them. The importer intercepts these
+      // imports and applies strip rules before Sass compiles them.
+      //
+      // We use `importer` (singular) to intercept file resolution before
+      // Sass' built-in filesystem resolver. For URLs we can't handle (bare
+      // module specifiers), we return null and Sass falls through to the
+      // `importers` array where Vite's internal importer handles them.
+      if (stripRules.length === 0) return
+
+      const stripImporter = {
+        canonicalize(url: string, context?: { containingUrl?: URL }) {
+          // Already a file:// URL — only claim it if the file exists on disk
+          if (url.startsWith('file://')) {
+            try {
+              const filePath = fileURLToPath(new URL(url))
+              if (/\.(sass|scss)$/.test(filePath) && existsSync(filePath)) {
+                return new URL(url)
+              }
+            } catch {}
+            return null
+          }
+
+          // Resolve relative paths against the importing file's directory
+          if ((url.startsWith('./') || url.startsWith('../')) && context?.containingUrl) {
+            const baseDir = dirname(fileURLToPath(context.containingUrl))
+            const resolved = resolve(baseDir, url)
+            // Sass file resolution: try as-is, then with extensions
+            for (const candidate of [resolved, resolved + '.sass', resolved + '.scss']) {
+              if (existsSync(candidate)) return pathToFileURL(candidate)
+            }
+            // Try partial (_prefix)
+            const partial = resolve(baseDir, dirname(url), '_' + basename(url))
+            for (const candidate of [partial, partial + '.sass', partial + '.scss']) {
+              if (existsSync(candidate)) return pathToFileURL(candidate)
+            }
+          }
+
+          // Bare module specifiers — let Vite's importer handle
+          return null
+        },
+
+        load(canonicalUrl: URL) {
+          const filePath = fileURLToPath(canonicalUrl)
+          const isSass = filePath.endsWith('.sass')
+          const originalContent = readFileSync(filePath, 'utf-8')
+          const strippedContent = applyStripRules(originalContent, stripRules)
+
+          return {
+            contents: strippedContent,
+            syntax: isSass ? 'indented' as const : 'scss' as const,
+            sourceMapUrl: canonicalUrl,
+          }
+        },
+      }
+
+      return {
+        css: {
+          preprocessorOptions: {
+            sass: { importer: stripImporter },
+            scss: { importer: stripImporter },
+          },
+        },
+      }
+    },
 
     configResolved(config: any) {
       appDir = config.root
@@ -190,6 +283,14 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
           || /components\//.test(code)
 
         if (isQuasarEntry) {
+          // Apply strip rules to the entry file content. In dist mode this
+          // is the monolithic quasar.sass that contains all rules inline.
+          // In source mode, the entry only has @import statements so strip
+          // rules won't match here — the Sass importer handles those files.
+          if (stripRules.length > 0) {
+            result = applyStripRules(result, stripRules)
+          }
+
           if (allComponentOverrideFiles.length > 0) {
             const overrideImports = allComponentOverrideFiles
               .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
