@@ -277,10 +277,12 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
           result = result.substring(0, insertAt) + imports + '\n' + result.substring(insertAt)
         }
 
-        // Append component overrides and base theme files to Quasar's main
-        // CSS entry. Override CSS comes after all original component CSS, so it
-        // wins by source order. This works identically for both source mode
-        // (src/css/index.sass) and dist mode (dist/quasar.sass).
+        // Append base theme files and component overrides to Quasar's main
+        // CSS entry. Both load after all original Quasar component CSS, so
+        // they win by source order. Base loads first (global tokens, mixins,
+        // utility classes), then components (highest priority by source order).
+        // This works identically for both source mode (src/css/index.sass)
+        // and dist mode (dist/quasar.sass).
         const isQuasarEntry = /quasar\/(src\/css\/index|dist\/quasar)\.sass$/.test(cleanId)
           || /components\//.test(code)
 
@@ -293,17 +295,17 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
             result = applyStripRules(result, stripRules)
           }
 
-          if (allComponentOverrideFiles.length > 0) {
-            const overrideImports = allComponentOverrideFiles
-              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
-              .join('')
-            result += overrideImports
-          }
           if (baseThemeFiles.length > 0) {
             const baseImports = baseThemeFiles
               .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
               .join('')
             result += baseImports
+          }
+          if (allComponentOverrideFiles.length > 0) {
+            const overrideImports = allComponentOverrideFiles
+              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
+              .join('')
+            result += overrideImports
           }
         }
       }

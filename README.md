@@ -160,11 +160,12 @@ $button-border-radius: 20px !default;
 
 ### Base File Injection
 
-`base.scss` is appended to Quasar's main CSS entry point (the file that imports all components). Use it for:
+`base.scss` is appended to Quasar's main CSS entry point, **before** component overrides. This means base styles have lower source-order priority than component overrides — component rules at equal specificity will win. Use base.scss for:
 
 - CSS custom properties (e.g., `--md3-primary: #{$md3-primary}`)
-- Global styles and resets
-- Utility classes
+- Global styles, resets, and fallback rules
+- Utility classes (use `!important` where needed)
+- Sass mixins that component overrides can `@include`
 
 ```scss
 // In a theme's base.scss
@@ -235,18 +236,18 @@ Given `themes: [themeA, themeB]`:
 
 Earlier themes have higher `!default` priority. Hard assignments in `variables.post.scss` override everything above them.
 
-**Component overrides** (appended to original — later CSS wins by source order):
-
-1. Original component content
-2. themeA override (user file replaces package file within this theme)
-3. themeB override (user file replaces package file within this theme)
-
-Later themes' CSS rules override earlier themes' rules.
-
-**Base files** (appended to main entry — later CSS wins by source order):
+**Base files** (appended before components — lower source-order priority):
 
 1. themeA base (user file replaces package file within this theme)
 2. themeB base (user file replaces package file within this theme)
+
+**Component overrides** (appended after base files — highest source-order priority):
+
+1. Original Quasar component content
+2. themeA override (user file replaces package file within this theme)
+3. themeB override (user file replaces package file within this theme)
+
+Later themes' CSS rules override earlier themes' rules. Component overrides have higher source-order priority than base files, so at equal specificity, component rules win. Base files can define Sass mixins that component overrides reference.
 
 This means variables and CSS rules have opposite priority directions: for variables, earlier themes win; for CSS rules, later themes win.
 
