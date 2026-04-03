@@ -62,11 +62,13 @@ function collectComponentOverrides(dir: string): Map<string, string> {
   const overrides = new Map<string, string>()
   if (!existsSync(dir)) return overrides
 
-  for (const file of readdirSync(dir)) {
-    if (/\.(scss|sass)$/.test(file)) {
-      const name = basename(file).replace(/\.(scss|sass)$/, '')
-      overrides.set(name, resolve(dir, file))
-    }
+  const files = readdirSync(dir)
+    .filter(f => /\.(scss|sass)$/.test(f))
+    .sort()
+
+  for (const file of files) {
+    const name = basename(file).replace(/\.(scss|sass)$/, '')
+    overrides.set(name, resolve(dir, file))
   }
   return overrides
 }
