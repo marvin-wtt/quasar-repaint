@@ -279,10 +279,20 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
           result = result.substring(0, insertAt) + imports + '\n' + result.substring(insertAt)
         }
 
-        // Append base theme files and component overrides to Quasar's main
-        // CSS entry. Both load after all original Quasar component CSS, so
-        // they win by source order. Base loads first (global tokens, mixins,
-        // utility classes), then components (highest priority by source order).
+        // Inject theme files into Quasar's main CSS entry.
+        // Component overrides are inserted BEFORE Quasar's core utilities
+        // (animations, colors, size, flex, dark, etc.) so that utilities
+        // beat our overrides by source order — no !important needed on
+        // utility classes like .q-pa-*, .bg-primary, .text-white.
+        // Base theme files are appended to the END so they have highest
+        // source-order priority (CSS custom properties, brand fixes, etc.).
+        //
+        // Final order:
+        //   1. Quasar components/directives/plugins
+        //   2. Theme component overrides ← inserted before core
+        //   3. Quasar core utilities (animations, colors, size, flex, dark)
+        //   4. Theme base files ← appended to end
+        //
         // This works identically for both source mode (src/css/index.sass)
         // and dist mode (dist/quasar.sass).
         const isQuasarEntry = /quasar\/(src\/css\/index|dist\/quasar)\.sass$/.test(cleanId)
@@ -297,17 +307,33 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
             result = applyStripRules(result, stripRules)
           }
 
+          // Insert component overrides BEFORE Quasar's core utilities.
+          // Source mode: find @import './core/animations.sass'
+          // Dist mode: find the "Animate.css additions" comment (first core file)
+          if (allComponentOverrideFiles.length > 0) {
+            const coreMarkerRe = /@import\s+['"]\.\/core\/animations\.sass['"]\s*\n|\/\*\n\s*\*\s*Animate\.css additions\n/
+            const coreMatch = coreMarkerRe.exec(result)
+
+            const overrideImports = allComponentOverrideFiles
+              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
+              .join('')
+
+            if (coreMatch) {
+              // Insert before the core marker
+              const insertAt = coreMatch.index
+              result = result.substring(0, insertAt) + overrideImports + '\n' + result.substring(insertAt)
+            } else {
+              // Fallback: append to end (shouldn't happen, but safe)
+              result += overrideImports
+            }
+          }
+
+          // Append base theme files to the END (highest source-order priority)
           if (baseThemeFiles.length > 0) {
             const baseImports = baseThemeFiles
               .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
               .join('')
             result += baseImports
-          }
-          if (allComponentOverrideFiles.length > 0) {
-            const overrideImports = allComponentOverrideFiles
-              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
-              .join('')
-            result += overrideImports
           }
         }
       }

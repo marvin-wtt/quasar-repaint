@@ -114,7 +114,7 @@ Using the `QBtn` component as example:
 
 Override files are placed in `theme/components/QBtn.scss`. The filename must match the Quasar component name exactly, with either `.scss` or `.sass` extension.
 
-The engine appends all component override imports to Quasar's main CSS entry point (either `src/css/index.sass` in source mode or `dist/quasar.sass` in dist mode). Override CSS comes after all original component CSS, so it takes precedence by source order. This works identically in both source and dist modes.
+The engine inserts all component override imports into Quasar's main CSS entry point (either `src/css/index.sass` in source mode or `dist/quasar.sass` in dist mode), after Quasar's components but before Quasar's core utility classes (colors, spacing, flex, etc.). This means component overrides take precedence over Quasar's component CSS by source order, while Quasar's utility classes (`.q-pa-*`, `.bg-primary`, `.text-white`, etc.) still take precedence over the overrides — so utility classes work as expected on themed components. This works identically in both source and dist modes.
 
 ### Development mode
 
@@ -160,12 +160,12 @@ $button-border-radius: 20px !default;
 
 ### Base File Injection
 
-`base.scss` is appended to Quasar's main CSS entry point, **before** component overrides. This means base styles have lower source-order priority than component overrides — component rules at equal specificity will win. Use base.scss for:
+`base.scss` is appended to the **end** of Quasar's main CSS entry point, after both Quasar's core utilities and the theme's component overrides. This gives it the highest source-order priority. Use base.scss for:
 
 - CSS custom properties (e.g., `--md3-primary: #{$md3-primary}`)
-- Global styles, resets, and fallback rules
-- Utility classes (use `!important` where needed)
-- Sass mixins that component overrides can `@include`
+- Global styles, resets, and brand color fixes
+- Utility classes that need to override everything
+- Any rule that should have maximum priority
 
 ```scss
 // In a theme's base.scss
@@ -236,18 +236,19 @@ Given `themes: [themeA, themeB]`:
 
 Earlier themes have higher `!default` priority. Hard assignments in `variables.post.scss` override everything above them.
 
-**Base files** (appended before components — lower source-order priority):
-
-1. themeA base (user file replaces package file within this theme)
-2. themeB base (user file replaces package file within this theme)
-
-**Component overrides** (appended after base files — highest source-order priority):
+**Component overrides** (inserted before Quasar core utilities):
 
 1. Original Quasar component content
 2. themeA override (user file replaces package file within this theme)
 3. themeB override (user file replaces package file within this theme)
+4. Quasar core utilities (colors, spacing, flex, dark, etc.)
 
-Later themes' CSS rules override earlier themes' rules. Component overrides have higher source-order priority than base files, so at equal specificity, component rules win. Base files can define Sass mixins that component overrides reference.
+**Base files** (appended to end — highest source-order priority):
+
+1. themeA base (user file replaces package file within this theme)
+2. themeB base (user file replaces package file within this theme)
+
+Later themes' CSS rules override earlier themes' rules. Quasar's core utility classes (`.q-pa-*`, `.bg-primary`, etc.) load after component overrides, so utilities work correctly on themed components without needing `!important`. Base files load after everything and have the highest priority.
 
 This means variables and CSS rules have opposite priority directions: for variables, earlier themes win; for CSS rules, later themes win.
 
