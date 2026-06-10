@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
-import { resolve, dirname, basename } from 'node:path'
+import { resolve, dirname, basename, parse } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 // Use inline types to avoid version mismatches when the consumer has a
 // different vite version than what we built against.
@@ -36,10 +36,54 @@ export interface FreshPaintOptions {
   themes: ThemeDescriptor[]
   /** Base directory for user overrides. Default: 'src/theme' (relative to app root) */
   userThemeDir?: string
+  /**
+   * Explicit app root directory. By default the plugin walks up from Vite's
+   * `config.root` to the nearest directory containing a package.json, so that
+   * monorepo / workspace setups (where `config.root` may point at a nested
+   * source dir, or where Vite is invoked from the workspace root) resolve to
+   * the actual app package. Set this if auto-detection picks the wrong dir.
+   * Relative paths are resolved against Vite's `config.root`.
+   */
+  appDir?: string
 }
 
 // Regex to detect Quasar's prepended variables import (both .sass and .scss syntax)
 const quasarVarsImportRe = /@import\s+['"].*quasar\/src\/css\/variables\.sass['"]\s*;?\s*\n/
+
+/**
+ * Normalize a filesystem path for use inside Sass `@import` statements and
+ * Vite module ids. Windows paths use backslashes, which Sass treats as
+ * escape characters inside quoted strings — imports like
+ * `@import 'C:\app\.quasar\theme.foo.scss'` fail to resolve. Forward
+ * slashes work on every platform (and match Vite's own id normalization).
+ */
+function toPosixPath(p: string): string {
+  return p.replace(/\\/g, '/')
+}
+
+/**
+ * Walk upwards from `startDir` to find the nearest directory containing a
+ * package.json. This is the app's package root. In monorepos / npm
+ * workspaces, Vite's `config.root` is not always the app package directory
+ * (e.g. it may be a nested `src/` dir, or the repo root when Vite is run
+ * from there) — but each workspace package has its own package.json, so the
+ * nearest one above the Vite root is the correct app dir. Falls back to
+ * `startDir` if no package.json is found.
+ */
+function findPackageRoot(startDir: string): string {
+  let dir = resolve(startDir)
+  const { root: fsRoot } = parse(dir)
+
+  while (true) {
+    if (existsSync(resolve(dir, 'package.json'))) {
+      return dir
+    }
+    if (dir === fsRoot) {
+      return resolve(startDir)
+    }
+    dir = dirname(dir)
+  }
+}
 
 /**
  * Apply strip rules to a string. Normalizes \r\n to \n first so that
@@ -81,7 +125,8 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
   // Collect strip rules from all themes
   const stripRules = options.themes.flatMap(t => t.stripRules ?? [])
 
-  // Theme variable import paths (set in configResolved)
+  // Theme variable import paths (set in configResolved).
+  // Stored as posix-style paths — safe to inject into Sass @import on all platforms.
   let themeImports: string[] = []
 
   // All component override files in order (appended to Quasar's main CSS entry)
@@ -164,7 +209,13 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
     },
 
     configResolved(config: any) {
-      appDir = config.root
+      // Resolve the app package root. `config.root` is NOT reliable in
+      // monorepos / workspaces — it may be the repo root or a nested source
+      // directory rather than the app package. Walk up to the nearest
+      // package.json instead, unless the consumer pins it explicitly.
+      appDir = options.appDir
+        ? resolve(config.root, options.appDir)
+        : findPackageRoot(config.root)
       userThemeBaseDir = resolve(appDir, options.userThemeDir ?? 'src/theme')
 
       // Ensure .quasar directory exists for generated files
@@ -202,30 +253,30 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
         // 1. User pre-variables (before generated — for overriding generated tokens)
         const userPreVarsFile = resolveStyleFile(userThemeDir, 'variables.pre')
         if (userPreVarsFile) {
-          themeImports.push(userPreVarsFile)
+          themeImports.push(toPosixPath(userPreVarsFile))
         }
 
         // 2. Auto-generated variables (if theme provides a generator)
         if (theme.generateVariables && existsSync(generatedVarsPath)) {
-          themeImports.push(generatedVarsPath)
+          themeImports.push(toPosixPath(generatedVarsPath))
         }
 
         // 3. User variables (can reference generated tokens, overrides package vars with !default)
         const userVarsFile = resolveStyleFile(userThemeDir, 'variables')
         if (userVarsFile) {
-          themeImports.push(userVarsFile)
+          themeImports.push(toPosixPath(userVarsFile))
         }
 
         // 4. Package theme variables
         const pkgVarsFile = resolveStyleFile(theme.dir, 'variables')
         if (pkgVarsFile) {
-          themeImports.push(pkgVarsFile)
+          themeImports.push(toPosixPath(pkgVarsFile))
         }
 
         // 5. User post-variables (can reference everything, use hard assignments to override)
         const userPostVarsFile = resolveStyleFile(userThemeDir, 'variables.post')
         if (userPostVarsFile) {
-          themeImports.push(userPostVarsFile)
+          themeImports.push(toPosixPath(userPostVarsFile))
         }
 
         // Collect component override files.
@@ -237,7 +288,7 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
         for (const name of allComponentNames) {
           const chosenPath = userOverrides.get(name) ?? pkgOverrides.get(name)
           if (chosenPath) {
-            allComponentOverrideFiles.push(chosenPath)
+            allComponentOverrideFiles.push(toPosixPath(chosenPath))
           }
         }
 
@@ -246,13 +297,16 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
         const baseFile = resolveStyleFile(userThemeDir, 'base')
           ?? resolveStyleFile(theme.dir, 'base')
         if (baseFile) {
-          baseThemeFiles.push(baseFile)
+          baseThemeFiles.push(toPosixPath(baseFile))
         }
       }
     },
 
     transform(code: string, id: string) {
-      const cleanId = id.split('?')[0]
+      // Vite normalizes ids to forward slashes on Windows, but be defensive:
+      // some plugins/frameworks pass raw absolute paths with backslashes,
+      // which would break the path-based regex tests below.
+      const cleanId = toPosixPath(id.split('?')[0])
 
       // Only process .sass and .scss files — including Vue <style lang="scss"> blocks
       // where the query string contains lang.scss or lang.sass
