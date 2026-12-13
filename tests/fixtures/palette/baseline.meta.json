@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "recordedOn": "2026-12-13",
+  "fixture": {
+    "file": "baseline.json",
+    "sha256": "0c59141704a596cb43428e6467f369b82114fb813dec47d3db90ab333e856785",
+    "cases": 240
+  },
+  "source": {
+    "name": "@anoyomoose/q2-fresh-paint-md3e",
+    "version": "0.1.13",
+    "gitHead": "8d50db1e65ec1695da4e6403e447ba8c2a525c9f",
+    "repository": "https://github.com/anoyomoose/q2-fresh-paint-md3e",
+    "tarball": "https://registry.npmjs.org/@anoyomoose/q2-fresh-paint-md3e/-/q2-fresh-paint-md3e-0.1.13.tgz",
+    "integrity": "sha512-oY63mB+jW2kwuV4g/rOCTaAWJWbDuuDmUSHiIiluaNQ1QEeH8le1EXfZJDhRzSsEW25LE8auIDbORjJeo+NcvA==",
+    "api": "generatePaletteFromHex"
+  },
+  "dependencyReferences": {
+    "materialRepository": "https://github.com/material-foundation/material-color-utilities",
+    "materialCommit": "91da30d89e70c3dc9575ec71a1ebe8874d881f29",
+    "okMaterialColorsVersion": "0.1.1"
+  },
+  "matrix": {
+    "oklab": [false, true],
+    "schemes": ["tonalSpot", "expressive", "vibrant", "fidelity", "content", "monochrome", "neutral", "rainbow", "fruitSalad", "cmf"],
+    "contrastLevels": [-1, 0, 1],
+    "seeds": ["#6750a4", "#008577", "#000000", "#ffffff"]
+  }
+}
