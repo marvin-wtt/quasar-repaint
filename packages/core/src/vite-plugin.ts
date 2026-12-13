@@ -40,15 +40,24 @@ export interface FreshPaintOptions {
    * Explicit app root directory. By default the plugin walks up from Vite's
    * `config.root` to the nearest directory containing a package.json, so that
    * monorepo / workspace setups (where `config.root` may point at a nested
-   * source dir, or where Vite is invoked from the workspace root) resolve to
-   * the actual app package. Set this if auto-detection picks the wrong dir.
+   * source dir) resolve to the actual app package. A workspace root cannot
+   * discover a child application by walking upwards; pin this option there.
    * Relative paths are resolved against Vite's `config.root`.
    */
   appDir?: string
 }
 
 // Regex to detect Quasar's prepended variables import (both .sass and .scss syntax)
-const quasarVarsImportRe = /@import\s+['"].*quasar\/src\/css\/variables\.sass['"]\s*;?\s*\n/
+const quasarVarsImportRe = /@import\s+((?:(?:'[^']*'|"[^"]*")\s*,\s*)*)(['"])([^'"\n]*quasar\/src\/css\/variables\.sass)\2[ \t]*;?[ \t]*(?:\r?\n)?/
+
+function styleImport(file: string, indented: boolean): string {
+  return `@import '${file.replace(/'/g, "\\'")}'${indented ? '' : ';'}`
+}
+
+function afterModuleDirectives(source: string): number {
+  const last = [...source.matchAll(/^@(?:use|forward)\b[^\n]*(?:\n|$)/gm)].at(-1)
+  return last ? last.index! + last[0].length : 0
+}
 
 /**
  * Normalize a filesystem path for use inside Sass `@import` statements and
@@ -65,10 +74,9 @@ function toPosixPath(p: string): string {
  * Walk upwards from `startDir` to find the nearest directory containing a
  * package.json. This is the app's package root. In monorepos / npm
  * workspaces, Vite's `config.root` is not always the app package directory
- * (e.g. it may be a nested `src/` dir, or the repo root when Vite is run
- * from there) — but each workspace package has its own package.json, so the
- * nearest one above the Vite root is the correct app dir. Falls back to
- * `startDir` if no package.json is found.
+ * (e.g. it may be a nested `src/` dir). This finds an ancestor manifest,
+ * never a child workspace; use appDir when Vite starts at the workspace root.
+ * Falls back to `startDir` if no package.json is found.
  */
 function findPackageRoot(startDir: string): string {
   let dir = resolve(startDir)
@@ -120,7 +128,7 @@ function collectComponentOverrides(dir: string): Map<string, string> {
 export function freshPaint(options: FreshPaintOptions): VitePlugin {
   let appDir: string
   let userThemeBaseDir: string
-  let hasEverMatchedQuasarImport = false
+  let hasMatchedQuasarEntry = false
 
   // Collect strip rules from all themes
   const stripRules = options.themes.flatMap(t => t.stripRules ?? [])
@@ -228,6 +236,7 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
       themeImports = []
       allComponentOverrideFiles = []
       baseThemeFiles = []
+      hasMatchedQuasarEntry = false
 
       // Process each theme in order
       for (const theme of options.themes) {
@@ -318,77 +327,86 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
       }
 
       const isSass = cleanId.endsWith('.sass') || (isVueSassStyle && query.includes('lang.sass'))
-      let result = code
+      let result = code.replace(/\r\n/g, '\n')
 
       // Job 1: Inject theme variables before Quasar's defaults
       const quasarMatch = quasarVarsImportRe.exec(result)
       if (quasarMatch) {
-        hasEverMatchedQuasarImport = true
-
         if (themeImports.length > 0) {
           const imports = themeImports
-            .map(p => isSass ? `@import '${p}'` : `@import '${p}';`)
+            .map(p => styleImport(p, isSass))
             .join('\n')
-          const insertAt = quasarMatch.index
-          result = result.substring(0, insertAt) + imports + '\n' + result.substring(insertAt)
+          // Quasar 2's current Vite plugin combines app variables and defaults
+          // in one @import. Keep the app's imports first, including !default.
+          const preceding = quasarMatch[1].replace(/,\s*$/, '').trim()
+          const appImport = preceding ? `@import ${preceding}${isSass ? '' : ';'}\n` : ''
+          const replacement = appImport + imports + '\n' + styleImport(quasarMatch[3], isSass) + '\n'
+          result = result.slice(0, quasarMatch.index) + replacement + result.slice(quasarMatch.index + quasarMatch[0].length)
+        }
+      } else if (themeImports.length > 0 && !themeImports.includes(cleanId)) {
+        // Quasar may omit its default import or replace it with a targeted
+        // variable closure. Theme-specific variables must still be available.
+        const insertAt = afterModuleDirectives(result)
+        const imports = themeImports.map(p => styleImport(p, isSass)).join('\n')
+        result = result.slice(0, insertAt) + (insertAt && !result.slice(0, insertAt).endsWith('\n') ? '\n' : '')
+          + imports + '\n' + result.slice(insertAt)
+      }
+
+      // Inject theme files into Quasar's main CSS entry.
+      // Component overrides are inserted BEFORE Quasar's core utilities
+      // (animations, colors, size, flex, dark, etc.) so that utilities
+      // beat our overrides by source order — no !important needed on
+      // utility classes like .q-pa-*, .bg-primary, .text-white.
+      // Base theme files are appended to the END so they have highest
+      // source-order priority (CSS custom properties, brand fixes, etc.).
+      //
+      // Final order:
+      //   1. Quasar components/directives/plugins
+      //   2. Theme component overrides ← inserted before core
+      //   3. Quasar core utilities (animations, colors, size, flex, dark)
+      //   4. Theme base files ← appended to end
+      //
+      // This works identically for both source mode (src/css/index.sass)
+      // and dist mode (dist/quasar.sass).
+      const isQuasarEntry = /quasar\/(src\/css\/index|dist\/quasar)\.sass$/.test(cleanId)
+
+      if (isQuasarEntry) {
+        hasMatchedQuasarEntry = true
+        // Apply strip rules to the entry file content. In dist mode this
+        // is the monolithic quasar.sass that contains all rules inline.
+        // In source mode, the entry only has @import statements so strip
+        // rules won't match here — the Sass importer handles those files.
+        if (stripRules.length > 0) {
+          result = applyStripRules(result, stripRules)
         }
 
-        // Inject theme files into Quasar's main CSS entry.
-        // Component overrides are inserted BEFORE Quasar's core utilities
-        // (animations, colors, size, flex, dark, etc.) so that utilities
-        // beat our overrides by source order — no !important needed on
-        // utility classes like .q-pa-*, .bg-primary, .text-white.
-        // Base theme files are appended to the END so they have highest
-        // source-order priority (CSS custom properties, brand fixes, etc.).
-        //
-        // Final order:
-        //   1. Quasar components/directives/plugins
-        //   2. Theme component overrides ← inserted before core
-        //   3. Quasar core utilities (animations, colors, size, flex, dark)
-        //   4. Theme base files ← appended to end
-        //
-        // This works identically for both source mode (src/css/index.sass)
-        // and dist mode (dist/quasar.sass).
-        const isQuasarEntry = /quasar\/(src\/css\/index|dist\/quasar)\.sass$/.test(cleanId)
-          || /components\//.test(code)
+        // Insert component overrides BEFORE Quasar's core utilities.
+        // Source mode: find @import './core/animations.sass'
+        // Dist mode: find the "Animate.css additions" comment (first core file)
+        if (allComponentOverrideFiles.length > 0) {
+          const coreMarkerRe = /@import\s+['"]\.\/core\/animations\.sass['"]\s*\n|\/\*\n\s*\*\s*Animate\.css additions\n/
+          const coreMatch = coreMarkerRe.exec(result)
 
-        if (isQuasarEntry) {
-          // Apply strip rules to the entry file content. In dist mode this
-          // is the monolithic quasar.sass that contains all rules inline.
-          // In source mode, the entry only has @import statements so strip
-          // rules won't match here — the Sass importer handles those files.
-          if (stripRules.length > 0) {
-            result = applyStripRules(result, stripRules)
+          const overrideImports = allComponentOverrideFiles
+            .map(f => '\n' + styleImport(f, isSass))
+            .join('')
+
+          if (coreMatch) {
+            // Insert before the core marker
+            const insertAt = coreMatch.index
+            result = result.substring(0, insertAt) + overrideImports + '\n' + result.substring(insertAt)
+          } else {
+            console.warn('[fresh-paint] Quasar core utilities marker was not found; appended overrides may change utility precedence.')
+            result += overrideImports
           }
+        }
 
-          // Insert component overrides BEFORE Quasar's core utilities.
-          // Source mode: find @import './core/animations.sass'
-          // Dist mode: find the "Animate.css additions" comment (first core file)
-          if (allComponentOverrideFiles.length > 0) {
-            const coreMarkerRe = /@import\s+['"]\.\/core\/animations\.sass['"]\s*\n|\/\*\n\s*\*\s*Animate\.css additions\n/
-            const coreMatch = coreMarkerRe.exec(result)
-
-            const overrideImports = allComponentOverrideFiles
-              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
-              .join('')
-
-            if (coreMatch) {
-              // Insert before the core marker
-              const insertAt = coreMatch.index
-              result = result.substring(0, insertAt) + overrideImports + '\n' + result.substring(insertAt)
-            } else {
-              // Fallback: append to end (shouldn't happen, but safe)
-              result += overrideImports
-            }
-          }
-
-          // Append base theme files to the END (highest source-order priority)
-          if (baseThemeFiles.length > 0) {
-            const baseImports = baseThemeFiles
-              .map(f => isSass ? `\n@import '${f}'` : `\n@import '${f}';`)
-              .join('')
-            result += baseImports
-          }
+        // Append base theme files to the END (highest source-order priority)
+        if (baseThemeFiles.length > 0) {
+          const baseImports = baseThemeFiles
+            .map(f => '\n' + styleImport(f, isSass))
+            .join('')
+          result += baseImports
         }
       }
 
@@ -400,11 +418,12 @@ export function freshPaint(options: FreshPaintOptions): VitePlugin {
     },
 
     buildEnd() {
-      if (!hasEverMatchedQuasarImport) {
+      if (!hasMatchedQuasarEntry && (allComponentOverrideFiles.length > 0 || baseThemeFiles.length > 0)) {
         console.warn(
-          '[fresh-paint] Warning: No Sass files contained Quasar\'s variable import. '
-          + 'This may indicate a plugin ordering issue — ensure freshPaint() is registered '
-          + 'after Quasar\'s Vite plugin.'
+          '[fresh-paint] Warning: Quasar\'s Sass entry was not processed. '
+          + 'Import quasar/src/css/index.sass or quasar/dist/quasar.sass, keep an empty '
+          + 'quasar.variables.scss so Quasar does not select precompiled CSS, and register '
+          + 'freshPaint() after Quasar\'s Vite plugin.'
         )
       }
     },
