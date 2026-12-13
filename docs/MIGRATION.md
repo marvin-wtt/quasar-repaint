@@ -1,22 +1,18 @@
-# Migration from Anoyomoose's packages
+# Migrating from Anoyomoose's Fresh Paint packages
 
-Inscriva has only been inspected read-only. This document does not authorize or claim an application migration. First validate these library tarballs, then obtain explicit owner approval for a separate consumer change.
+Install matching Quasar Repaint core and MD3E versions together. If a registry release is unavailable, use both locally verified tarballs as described in the [installation guide](../README.md#installation-and-setup).
 
-Replace the dependencies with `@inscriva/q2-fresh-paint-core` and `@inscriva/q2-fresh-paint-md3e`. Local candidate tarballs can be used before an approved npm release. Update root, boot, palette and component imports from `@anoyomoose/` to `@inscriva/`; update Sass imports to `/theme/...` (the legacy `/dist/theme/...` asset paths are also exported).
+| Original import prefix | Quasar Repaint prefix |
+| --- | --- |
+| `@anoyomoose/q2-fresh-paint-core` | `@inscriva/q2-fresh-paint-core` |
+| `@anoyomoose/q2-fresh-paint-md3e` | `@inscriva/q2-fresh-paint-md3e` |
 
-```ts
-import { freshPaint } from '@inscriva/q2-fresh-paint-core';
-import { md3eTheme } from '@inscriva/q2-fresh-paint-md3e';
+Update root imports, the Quasar boot entry, `/palette`, and `/components/Md3e…` imports. Use `/theme/…` for Sass assets; legacy `/dist/theme/…` paths remain exported. Wrapper names and aliases remain available. See the [complete configuration](../README.md#installation-and-setup).
 
-// In the existing Quasar configuration:
-// boot: ['~@inscriva/q2-fresh-paint-md3e/boot', ...existingBootFiles]
-// vitePlugins: [...existingPlugins, freshPaint({ themes: [md3eTheme(existingOptions)] })]
-```
+Preserve your seed colors, scheme, contrast, semantic seed overrides, runtime palette use, and `src/theme/md3e/` files. Set `appDir` explicitly if Vite starts at a workspace root rather than the application. Keep `src/css/quasar.variables.scss` present so Quasar compiles Sass. Hardcoded brand color assignments override runtime palette mappings; move palette customizations to the [theme override files](../packages/md3e/docs/colors.md#user-overrides).
 
-Preserve the consumer's seed colors, semantic seed overrides, scheme, contrast, runtime palette use and `src/theme/md3e` overrides. Use explicit `appDir` if Vite's root is the workspace rather than the application. Keep `src/css/quasar.variables.scss` present, with no brand hard assignments, so Quasar compiles source Sass and theme/runtime palette mappings remain effective. Keep any deliberate application overrides and review their precedence.
+Review headers and footers using `bg-primary text-white`: the theme defaults to `surface-container` with `on-surface` foreground. Docked and floating toolbars have different button conventions; see the [toolbar guide](../packages/md3e/docs/Md3eToolbar.md). Existing local overrides can replace entire theme stylesheets, so compare them with updated package styles.
 
-Update the application's lockfile and confirm that the new MD3E resolves its intended new core peer, without pulling the original core through another dependency. Run its dev and production builds, type/unit/browser checks, and affected dialog/menu/notification/picker states. Pay attention to custom option slots/colors and inherited dark mode. The fork intentionally pairs the selected foreground correctly for both normal and vibrant menus.
+Update your lockfile and check that MD3E resolves the new core peer rather than the original core. Run development/production builds, typechecks, and application tests, including light/dark states, menus, dialogs, notifications, and picker popups. Quasar Repaint includes fixes for these states; custom colors and slots still need application-level verification. The [tested compatibility matrix](../README.md#compatibility) is narrower than all possible Quasar 2 configurations.
 
-Only after that succeeds, remove the two corresponding Fresh Paint `patch-package` files. Keep unrelated patches and keep `patch-package` itself if other dependencies still need it. Commit the dependency/import/patch removal as a separate consumer change so the previous locked packages and patches remain a rollback path.
-
-The initial library matrix uses the inspected Inscriva versions: Quasar 2.35.3, app-vite 3.10.4, Vite 8.3.8, Vue 3.5.45 and Sass/Sass Embedded 1.108.2 on Node 24.18.0. This is not a claim that the actual Inscriva application has passed against the fork, nor that all Quasar/Vite versions in upstream's former peer ranges are supported.
+If you use `patch-package`, compare each Fresh Paint patch with the maintained source and your tests before removing it. Keep unrelated patches and retain the patch tool if other dependencies need it. Commit dependency, import, and patch removal changes together so the previous lockfile remains a rollback path.

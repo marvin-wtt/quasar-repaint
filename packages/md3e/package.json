@@ -103,6 +103,7 @@
   },
   "files": [
     "dist",
+    "docs",
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {

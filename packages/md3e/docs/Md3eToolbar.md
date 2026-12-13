@@ -1,5 +1,12 @@
 # Md3eToolbar
 
+Import wrappers locally in `<script setup>` (or register them globally). Examples with `v-model` assume corresponding boolean refs:
+
+```ts
+import { Md3eToolbar } from '@inscriva/q2-fresh-paint-md3e/components/Md3eToolbar'
+import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+```
+
 A wrapper around Quasar's `QToolbar` that provides MD3 Expressive variant shortcuts for docked and floating toolbars.
 
 All styling is handled by CSS classes (`.q-toolbar--floating`, `.q-toolbar--floating--vibrant`, `.q-toolbar--floating--vertical`, `.q-toolbar--no-gap`, `.bg-surface`) defined in the theme's `QToolbar.scss`. The theme also applies `gap: 8px` and `justify-content: space-between` to all toolbars by default. You can apply these classes manually to a plain `QToolbar` without using this wrapper.
@@ -10,8 +17,8 @@ MD3E toolbars differ from Quasar's MD2 defaults in several ways:
 
 - **Background**: toolbars use `surface-container` (not `primary`). Remove `bg-primary`, `text-white`, and similar color classes from your toolbars, headers, and footers. The theme manages colors automatically. If you want to keep using your primary, use `class="bg-primary--light text-on-primary--light"` on headers, footers, and toolbars explicitly.
 - **Height**: toolbars are 64dp (Quasar default is 50dp). Remove `dense` from icon buttons and `stretch` from buttons — these no longer look correct at the larger size.
-- **Square**: add `square` to all toolbar buttons
-- **Button colors**: `color` should usually not be used on buttons inside toolbars. The theme handles button colors based on variant (`text`, `tonal`, filled). Remove the `color` from the buttons, are restrict to `primary`, `secondary`, `tertiary`, and `error`.
+- **Shape**: use `square` for docked toolbar buttons; floating toolbar buttons use round or pill shapes.
+- **Button colors**: let the theme choose button colors by variant (`text`, `tonal`, filled), or restrict explicit families to `primary`, `secondary`, `tertiary`, and `error`.
 - **Shadows**: no drop shadow at rest. Elevation is communicated via the `surface-container` tonal difference from the page background (`surface`).
 - **Gap and justify**: toolbars now have `gap: 8px` and `justify-content: space-between` by default. Remove any `q-mx-*`, `q-px-*`, or manual spacing classes between toolbar items. Use `no-gap` to opt out of the gap.
 
@@ -116,7 +123,7 @@ Buttons should *not* be `square`. It is common to mix `round text` and default b
 
 Uses `primary-container` background for higher visual emphasis — draws attention to the toolbar, useful for indicating a temporary mode (e.g. edit mode).
 
-Tonal buttons (`.glossy.bg-secondary`) inside vibrant toolbars automatically use `surface-container` background instead of their default `primary-container`, so they remain visually distinct from the toolbar background.
+Tonal buttons (`.glossy.bg-secondary`) inside vibrant toolbars automatically use `surface-container` background instead of their default `secondary-container`, so they remain visually distinct from the toolbar background.
 
 The `vibrant` prop overrides `surface` if both are set.
 
@@ -167,7 +174,7 @@ Toggle buttons use `tonal` by convention. `round` is the preferred shape, use no
 
 **Don't** use `square` on buttons in floating toolbars — the pill-shaped toolbar calls for round buttons.
 
-**Don't** use labels — floating toolbars are icon-only.
+Use icon-only buttons in vertical floating toolbars. Horizontal floating toolbars can also contain labeled pill buttons.
 
 **Don't** set `color` on buttons — the theme manages colors automatically based on the variant.
 

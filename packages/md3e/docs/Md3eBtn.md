@@ -11,9 +11,15 @@ A drop-in replacement for Quasar's `QBtn` that adds MD3 Expressive toggle/select
 - **Variant shortcuts** — `elevated`, `tonal`, `text` props that map to the underlying Quasar props
 - **Selected icon** — swap the button icon when selected
 
-All QBtn props and attributes pass through unchanged. The CSS classes that drive the toggle appearance can also be applied manually to a plain `QBtn` without using this wrapper at all.
+QBtn props and attributes pass through except for color and variant resolution described below. The toggle CSS classes can also be applied manually to a plain `QBtn`.
 
-**Important**: Due to MD3E's design principles, not all variants support arbitrary colors. `elevated` and `tonal` variants, as well as all `toggle` buttons, support only `primary`, `secondary`, `tertiary`, and `error` colors! `positive`, `info` and `warning` also work, but keep in mind these are not truly theme-generated.
+Import the wrapper locally in `<script setup>` (or register it globally):
+
+```ts
+import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+```
+
+Elevated, tonal, and toggle styling supports the primary, secondary, tertiary, and error families, plus harmonized positive, info, and warning roles. Arbitrary Quasar colors are not fully supported by those variants.
 
 ## Props Reference
 
@@ -67,9 +73,10 @@ When `modelValue` is `undefined` (i.e., no `v-model` binding), the button behave
 
 Bind a boolean `v-model`. The button toggles between `true` and `false` on each click. The `.q-btn--toggle` class is applied when in toggle mode, and `.q-btn--selected` is applied when the value is truthy.
 
-```html
+```vue
 <script setup>
 import { ref } from 'vue'
+import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
 const isActive = ref(false)
 </script>
 
@@ -82,9 +89,10 @@ const isActive = ref(false)
 
 Bind a shared primitive `v-model` and give each button a distinct `value` prop. Clicking an unselected button sets the model to that button's value. Clicking an already-selected button clears the selection to `null` (clearable).
 
-```html
+```vue
 <script setup>
 import { ref } from 'vue'
+import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
 // null = toggle mode with nothing selected; undefined would disable toggle entirely
 const alignment = ref(null)
 </script>
@@ -100,9 +108,10 @@ const alignment = ref(null)
 
 Bind an array `v-model` and give each button a distinct `value` prop. Clicking a button adds its value to the array; clicking again removes it. Any number of buttons can be selected simultaneously.
 
-```html
+```vue
 <script setup>
 import { ref } from 'vue'
+import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
 const styles = ref([])
 </script>
 
@@ -198,9 +207,10 @@ For non-standard Quasar colors, set `allowColor` to bypass the color resolution 
 
 Use `selectedIcon` to swap the button's icon when it enters the selected state. This is useful for toggle buttons where the icon communicates the current state.
 
-```html
+```vue
 <script setup>
 import { ref } from 'vue'
+import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
 const bookmarked = ref(false)
 </script>
 

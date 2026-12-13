@@ -1,6 +1,6 @@
 # @inscriva/q2-fresh-paint-core
 
-Originally created by **[Anoyomoose](https://github.com/anoyomoose)** as **[Fresh Paint Core](https://github.com/anoyomoose/q2-fresh-paint-core)**. Maintained independently as part of Quasar Repaint; this is not an official upstream release.
+Originally created by **[Anoyomoose](https://github.com/anoyomoose)** as **[Fresh Paint Core](https://github.com/anoyomoose/q2-fresh-paint-core)**. Quasar Repaint continues maintenance, bug fixes, and releases independently during a period of inactive upstream maintenance. It is not an official or authorized successor. We welcome collaboration, contributions upstream, and discussion of transitioning maintenance back if active maintenance resumes.
 
 Quasar theming engine — a Vite plugin that applies Sass-based theme overrides to Quasar components. Supports multiple themes stacked in sequence.
 
@@ -8,20 +8,20 @@ This is a pure build-time package. It has no runtime browser code and no depende
 
 ## Installation & Quick Start
 
-Install the core engine alongside a theme package:
+Install the core engine alongside a theme package when the desired versions are available from your registry. For source builds and locally verified tarballs, see the [installation guide](https://github.com/marvin-wtt/quasar-repaint#installation-and-setup).
 
 ```bash
-# or equivalent for your package manager
 pnpm add @inscriva/q2-fresh-paint-core @inscriva/q2-fresh-paint-md3e
 ```
 
 Add `freshPaint()` to your `quasar.config.js`. In a Quasar project, Vite plugins are registered inside `build.vitePlugins`, and boot files (runtime JS that runs at app startup) go in the `boot` array. The `~` prefix tells Quasar to resolve from `node_modules`:
 
 ```js
+import { defineConfig } from '#q-app'
 import { freshPaint } from '@inscriva/q2-fresh-paint-core'
 import { md3eTheme } from '@inscriva/q2-fresh-paint-md3e'
 
-export default defineConfig({
+export default defineConfig(() => ({
   boot: [
     // Theme boot file — patches component prop defaults at runtime
     '~@inscriva/q2-fresh-paint-md3e/boot'
@@ -35,14 +35,16 @@ export default defineConfig({
       })
     ]
   }
-})
+}))
 ```
 
 `freshPaint()` must appear in `build.vitePlugins` **after** Quasar's own Vite plugin (which Quasar registers automatically, so just adding it to the array is sufficient). Boot files are separate because they're a Quasar runtime concept — the Vite plugin only handles build-time Sass injection.
 
+Keep `src/css/quasar.variables.scss` present, even if empty, to enable Quasar's Sass pipeline. See the [tested compatibility matrix](https://github.com/marvin-wtt/quasar-repaint#compatibility); compatibility across all Quasar 2/Vite versions is not assumed.
+
 ## API Reference
 
-### `freshPaint(options: FreshPaintOptions): Plugin`
+### `freshPaint(options: FreshPaintOptions)`
 
 Returns a Vite plugin that intercepts Quasar's Sass compilation to inject theme overrides.
 
@@ -52,6 +54,7 @@ Returns a Vite plugin that intercepts Quasar's Sass compilation to inject theme 
 |---|---|---|---|
 | `themes` | `ThemeDescriptor[]` | *(required)* | Ordered array of themes to apply. |
 | `userThemeDir` | `string` | `'src/theme'` | Base directory for user overrides, relative to app root. |
+| `appDir` | `string` | Nearest ancestor with `package.json` | Explicit app root; relative paths resolve from Vite's root. Set this when Vite starts at a workspace root, because ancestor traversal cannot discover a child application. |
 
 ### `ThemeDescriptor`
 
@@ -65,14 +68,17 @@ interface ThemeDescriptor {
   dir: string
   /** Optional: returns Sass variable content, written to .quasar/theme.<name>.scss */
   generateVariables?: () => string
+  /** Patterns removed from raw Quasar Sass before compilation; line endings normalize to LF. */
+  stripRules?: RegExp[]
 }
 ```
 
 | Field | Description |
 |---|---|
 | `name` | Unique identifier. Determines the user override subdirectory (`src/theme/<name>/`) and the generated variables filename (`.quasar/theme.<name>.scss`). |
-| `dir` | Absolute path to the directory containing the theme's SCSS files. Must contain some combination of `variables.scss`, `base.scss`, and a `components/` subdirectory. |
+| `dir` | Absolute path to the theme directory. May contain `variables.scss`, `base.scss`, and a `components/` subdirectory. |
 | `generateVariables` | Optional function called at build time. Its return value (a string of Sass content) is written to `.quasar/theme.<name>.scss` and included in the variable import chain. |
+| `stripRules` | Optional regexes against raw indented Sass, not compiled CSS. Applied to the entry and imported Quasar sources. Use narrowly scoped patterns and verify source/dist modes. |
 
 ## Building Themes
 
@@ -176,26 +182,24 @@ $button-border-radius: 20px !default;
   --my-theme-radius: 12px;
 }
 
-.body--dark {
-  --my-theme-primary: #{$primary-dark};
-}
 ```
 
 ### `generateVariables()`
 
 An optional function on `ThemeDescriptor` that returns a string of Sass variable content. Called at build time; output is written to `.quasar/theme.<name>.scss`.
 
-This is useful when variable values need to be computed — for example, generating an entire color palette from a single source color:
+Use this for build-time configuration or computed palettes. A minimal color setting looks like:
 
 ```ts
+// Reuses the node:path, node:url and ThemeDescriptor imports above.
 export function myTheme(options: { color: string }): ThemeDescriptor {
+  const pkgDir = dirname(fileURLToPath(import.meta.url))
   return {
     name: 'my-theme',
-    dir: resolve(__dirname, 'theme'),
+    dir: resolve(pkgDir, 'theme'),
     generateVariables() {
-      const palette = generatePalette(options.color)
-      return `$my-primary: ${palette.primary} !default;\n`
-        + `$my-secondary: ${palette.secondary} !default;\n`
+      // Validate options.color as a Sass color before interpolation.
+      return `$my-primary: ${options.color} !default;\n`
     },
   }
 }
@@ -288,7 +292,7 @@ All files are optional. Only include the files you need.
 
 ### Override Behavior
 
-User overrides are designed primarily to ease theme development and debugging — they let you iterate on a single component's styling or tweak variables without forking and rebuilding the theme package. They're also useful for project-specific adjustments, but their primary purpose is the development workflow.
+User overrides let you customize a theme without forking its package. Variable files extend the theme; component and base files replace it.
 
 The file types have different override semantics:
 
@@ -298,17 +302,17 @@ The file types have different override semantics:
 
   ```scss
   // src/theme/md3e/base.scss
-  @import '@inscriva/q2-fresh-paint-md3e/dist/theme/base.scss';
+  @import '@inscriva/q2-fresh-paint-md3e/theme/base.scss';
 
   // Additional global styles
-  .my-custom-class { ... }
+  .my-custom-class { border-radius: 16px; }
   ```
 
 - **`components/<Name>.scss` — replaces.** If the user provides `QBtn.scss`, the package's `QBtn.scss` is not used for that component. Same clean-slate approach — import the package file explicitly if you want to extend:
 
   ```scss
   // src/theme/md3e/components/QBtn.scss
-  @import '@inscriva/q2-fresh-paint-md3e/dist/theme/components/QBtn.scss';
+  @import '@inscriva/q2-fresh-paint-md3e/theme/components/QBtn.scss';
 
   // Additional overrides
   .q-btn { letter-spacing: 0.05em; }
@@ -316,4 +320,4 @@ The file types have different override semantics:
 
 ## License
 
-MIT
+MIT. Original Anoyomoose copyright is preserved in [LICENSE](LICENSE).

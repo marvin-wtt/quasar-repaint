@@ -3,7 +3,7 @@
  *
  * A wrapper around Quasar's QToolbar with MD3E variant shortcuts:
  * - Floating toolbar (auto-sized, elevated, pill-shaped)
- * - Vibrant color scheme (secondary-container background)
+ * - Vibrant color scheme (primary-container background)
  * - Vertical layout (column of icon buttons)
  * - Surface override
  *
@@ -60,7 +60,7 @@ export const Md3eToolbar = defineComponent({
     /** Floating toolbar variant (auto-sized, pill shape, FAB-level elevation) */
     floating: Boolean,
 
-    /** Vibrant color scheme (secondary-container background). Requires floating. */
+    /** Vibrant color scheme (primary-container background). Requires floating. */
     vibrant: Boolean,
 
     /** Vertical layout (column of icon buttons). Requires floating. */

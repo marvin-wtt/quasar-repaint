@@ -60,12 +60,12 @@ Most Quasar components accept `color` and `text-color` props. The MD3E theme reg
 ```vue
 <q-btn color="primary-container" label="Container Button" />
 <q-chip color="tertiary-container" text-color="on-tertiary-container" label="Chip" />
-<q-card color="surface-container-high">...</q-card>
+<q-card class="bg-surface-container-high">...</q-card>
 ```
 
 ### Automatic Text Color
 
-Every `bg-*` class sets both a background color AND the correct `on-*` text color automatically. This means `color="primary-container"` gives you the right text contrast without needing to specify `text-color`:
+The theme's background classes with a defined foreground pairing set both the background and matching `on-*` text color. This means `color="primary-container"` gives you the right text contrast without needing to specify `text-color`:
 
 ```vue
 <!-- These are equivalent: -->
@@ -181,7 +181,7 @@ The color system has three layers:
 
 ### 1. Palette Generation (build time)
 
-The `sourceColor` option is fed to `@material/material-color-utilities` which generates the full MD3 palette — all 30+ tokens in both light and dark variants. These are written as Sass variables (`$md3-primary--light`, `$md3-primary--dark`, etc.) to `.quasar/theme.md3e.scss` on every dev server start or build.
+The `sourceColor` option is fed to the bundled Material Color Utilities snapshot (or `ok-material-colors` when `oklab: true`), which generates the MD3 palette — all 30+ tokens in both light and dark variants. These are written as Sass variables (`$md3-primary--light`, `$md3-primary--dark`, etc.) to `.quasar/theme.md3e.scss` on every dev server start or build.
 
 ### 2. Variable Mapping (Sass compilation)
 
@@ -197,7 +197,7 @@ $separator-color: var(--md3-outline-variant) !default;
 
 When Quasar's Sass compiles, these `var()` strings are passed through to CSS as-is. This means Quasar's own component rules (separators, borders, tooltips, etc.) produce CSS that references the theme's custom properties, so they respond to runtime palette changes.
 
-**Important:** If you override a Quasar variable like `$primary` directly (e.g., `$primary: #ff0000` in `quasar.variables.scss`), you break the `var()` chain and that variable becomes a static value that doesn't respond to palette changes. Override `$md3-primary` in `src/theme/md3e/variables.pre.scss` instead — see [User Overrides](#user-overrides) below.
+**Important:** If you override a Quasar variable like `$primary` directly (e.g., `$primary: #ff0000` in `quasar.variables.scss`), you break the `var()` chain and that variable becomes a static value that doesn't respond to palette changes. Override the generated `$md3-primary--light` / `$md3-primary--dark` values in `src/theme/md3e/variables.pre.scss` instead — see [User Overrides](#user-overrides) below.
 
 ### 3. CSS Custom Properties (runtime)
 
@@ -229,7 +229,7 @@ This same file defines the `bg-*` and `text-*` utility classes (including `--lig
 
 ### Auto Text Color Pairing
 
-Each `bg-*` class sets both `background-color` and `color` (the matching `on-*` token). This serves two purposes:
+Background classes with a defined foreground pairing set both `background-color` and `color` (the matching `on-*` token). This serves two purposes:
 
 1. When used as CSS utility classes (`class="bg-primary-container"`), the text color is correct automatically.
 2. When used via Quasar's `color` prop (`color="primary-container"`), it overrides Quasar's default `text-white` — which would otherwise be applied as a hardcoded fallback for any color Quasar doesn't recognize.
@@ -250,74 +250,48 @@ The `:not()` exclusions preserve text color handling for elevated buttons (`.q-b
 
 ## User Overrides
 
-### Override palette tokens, not Quasar variables
+### Build-time palette defaults
 
-When customizing colors, override the `$md3-*` palette tokens rather than Quasar's own variables (`$primary`, `$separator-color`, etc.). The theme maps Quasar variables to `var(--md3-*)` references — overriding them directly breaks the runtime palette chain.
+Prefer `sourceColor`, `scheme`, and the semantic seed options for palette customization. To override individual initial colors, put generated token names in `src/theme/md3e/variables.pre.scss`:
 
-**Correct** — override the palette token in `variables.pre.scss`:
 ```scss
-$md3-primary: #ff0000 !default;  // changes the build-time primary color
+$md3-primary--light: #6750a4 !default;
+$md3-on-primary--light: #ffffff !default;
+$md3-primary--dark: #d0bcff !default;
+$md3-on-primary--dark: #381e72 !default;
 ```
 
-**Wrong** — overriding the Quasar variable breaks runtime switching:
-```scss
-$primary: #ff0000 !default;  // static hex — palette changes won't affect this
-```
+These are the actual generated Sass names; an unsuffixed `$md3-primary` does not replace them. Keep foreground/background pairs readable. Overrides change build-time defaults, while runtime generation still derives palettes from its seed/options.
+
+Quasar variables such as `$primary`, `$separator-color`, and `$dark` should retain the theme's `var(--md3-…)` mappings. Assigning a static hex to them prevents runtime switching for that mapping.
 
 ### Override points
 
-Three user override files are available (place in `src/theme/md3e/`):
+Files under `src/theme/md3e/` are optional:
 
-- **`variables.pre.scss`** — before the generated palette. Override individual palette tokens:
-  ```scss
-  $md3-primary: #ff0000 !default;  // force primary, rest generates normally
-  ```
+| File | Position | Use |
+| --- | --- | --- |
+| `variables.pre.scss` | Before generated palette | Override generated `--light` / `--dark` Sass tokens with `!default`. |
+| `variables.scss` | After generated palette, before theme mappings | Define shape, typography, or other theme defaults; generated colors are available here. |
+| `variables.post.scss` | After theme mappings | Reference defined theme tokens and use hard assignments for final overrides. |
 
-- **`variables.scss`** — after the palette, before theme variables. Reference palette tokens:
-  ```scss
-  // Remap primary to use the tertiary palette color
-  $md3-primary: $md3-tertiary !default;
-  ```
-
-- **`variables.post.scss`** — after everything. Hard assignments (no `!default`):
-  ```scss
-  // Force a specific shape token
-  $generic-border-radius: 16px;
-  ```
-
-### About `quasar.variables.scss`
-
-Quasar's standard user variable file (`src/css/quasar.variables.scss`) loads **before** all theme variables and typically uses hard assignments (no `!default`). Any color variable defined there (e.g., `$primary: #ff0000`) will override the theme's `var()` mapping and break runtime palette switching.
-
-**Remove all color definitions** from `quasar.variables.scss` — the theme manages them. This file is still safe for non-color overrides like sizing, spacing, or other Quasar variables that aren't part of the color system:
+For example, in `variables.scss`:
 
 ```scss
-// Safe in quasar.variables.scss:
-$toolbar-min-height: 72px;
-$input-font-size: 18px;
-
-// NOT safe — remove these:
-// $primary: #1976D2;
-// $secondary: #26A69A;
-// $accent: #9C27B0;
-// $negative: #C10015;
-// $dark: #1d1d1d;
-// $dark-page: #121212;
-// $separator-color: rgba(0, 0, 0, .12);
+$md3-corner-large: 20px !default;
 ```
 
-For color customization, override the `$md3-*` palette tokens in `src/theme/md3e/variables.pre.scss` — not Quasar's own variables like `$primary`.
+Or in `variables.post.scss`:
 
-### What's safe to override
+```scss
+$button-border-radius: $md3-corner-large;
+```
 
-| Variable type | Override where | Runtime-safe? |
-|---|---|---|
-| `$md3-<token>` palette colors | `variables.pre.scss` | Yes — changes build-time default, `var()` chain intact |
-| `$md3-corner-*` shape tokens | `variables.scss` or `quasar.variables.scss` | N/A — shape doesn't change at runtime |
-| `$md3-type-*` typography | `variables.scss` or `quasar.variables.scss` | N/A — typography doesn't change at runtime |
-| `$md3-spring-*` motion | `variables.scss` or `quasar.variables.scss` | N/A — motion doesn't change at runtime |
-| Non-color Quasar vars (sizing, etc.) | `quasar.variables.scss` | N/A — not palette-dependent |
-| `$primary`, `$separator-color`, etc. | Avoid | No — breaks `var()` chain |
+A `!default` assignment after a variable is already defined will not replace it. Changing a shape token after dependent values were computed also does not recompute them; override the target Quasar variable when needed.
+
+Quasar's `src/css/quasar.variables.scss` loads first. Keep it present (even empty) to enable Sass. Non-color overrides such as `$toolbar-min-height: 72px;` can remain there, but remove hardcoded colors that bypass runtime mappings.
+
+Component and base override files replace package files; variable files extend the import chain. See the [core override guide](https://github.com/marvin-wtt/quasar-repaint/tree/main/packages/core#user-overrides) for ordering and how to extend a replaced stylesheet.
 
 ## Runtime Palette
 
@@ -330,7 +304,7 @@ import {
   getDefaultPalette,
   applyPalette,
   resetPalette,
-} from '@anoyomoose/q2-fresh-paint-md3e/palette'
+} from '@inscriva/q2-fresh-paint-md3e/palette'
 ```
 
 All palette functions work with the `PaletteTokens` type:
@@ -366,7 +340,7 @@ applyPalette(generatePaletteFromHex('#ff0000', {
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `scheme` | `string` or `SchemeConfig` | `'tonalSpot'` | Preset name (see below) or custom OkLAB config object |
+| `scheme` | `ColorScheme` or `SchemeConfig` | `'tonalSpot'` | Preset name (see below) or custom OkLAB config object |
 | `contrastLevel` | `number` | `0` | Contrast from -1 (reduced) to 1 (high) |
 | `oklab` | `boolean` | `false` | Use OkLCH/OkHSL instead of HCT |
 | `positiveColor` | `string` | `'#21BA45'` | Seed for harmonized positive role |
@@ -417,7 +391,7 @@ applyPalette(generatePaletteFromHex('#6750a4', {
 }))
 ```
 
-See [`ok-material-colors` SchemeConfig](https://github.com/anoyomoose/ok-material-colors#schemeconfig) for the full type definition. The [Palette Demonstration](https://anoyomoose.github.io/q2-fresh-paint-md3e/components/md3e-palette-test) page includes an interactive editor with a copy button.
+See [`ok-material-colors` SchemeConfig](https://github.com/anoyomoose/ok-material-colors#schemeconfig) for the full type definition. The repository playground demonstrates runtime palette switching.
 
 ### Custom Seed Colors
 
@@ -438,8 +412,10 @@ Extract a dominant color from an image and generate a palette:
 
 ```ts
 const img = document.querySelector('img')
-const palette = await generatePaletteFromImage(img)
-applyPalette(palette)
+if (img) {
+  const palette = await generatePaletteFromImage(img)
+  applyPalette(palette)
+}
 ```
 
 The image must be same-origin or served with CORS headers (`Access-Control-Allow-Origin`). Cross-origin images without CORS will throw a tainted canvas error. All `PaletteOptions` are supported.
@@ -455,6 +431,8 @@ resetPalette()
 This removes the injected `<style>` element, restoring the original build-time palette via CSS cascade. Also use this for cleanup on component unmount:
 
 ```ts
+import { onBeforeUnmount } from 'vue'
+
 onBeforeUnmount(() => {
   resetPalette()
 })
@@ -465,7 +443,7 @@ onBeforeUnmount(() => {
 `getDefaultPaletteConfig()` returns the build-time source color, scheme, and contrast level:
 
 ```ts
-import { getDefaultPaletteConfig } from '@anoyomoose/q2-fresh-paint-md3e/palette'
+import { getDefaultPaletteConfig } from '@inscriva/q2-fresh-paint-md3e/palette'
 
 const config = getDefaultPaletteConfig()
 // {
@@ -513,7 +491,7 @@ Each call replaces the style element content (constant memory). `resetPalette()`
 Apply a different palette to a specific container instead of the entire page. All components inside the container inherit the scoped tokens via CSS cascade. Dark mode switching works automatically.
 
 ```ts
-import { createPaletteScope, generatePaletteFromHex, detachAllScopes } from '@anoyomoose/q2-fresh-paint-md3e/palette'
+import { createPaletteScope, generatePaletteFromHex, detachAllScopes } from '@inscriva/q2-fresh-paint-md3e/palette'
 
 // Create a scope (generates a unique CSS class and <style> element)
 const scope = createPaletteScope()
@@ -522,14 +500,16 @@ const scope = createPaletteScope()
 scope.applyPalette(generatePaletteFromHex('#ff0000'))
 
 // Attach to one or more elements
-scope.attach(document.getElementById('sidebar'))
-scope.attach(document.getElementById('dialog'))
+const sidebar = document.getElementById('sidebar')
+const dialog = document.getElementById('dialog')
+if (sidebar) scope.attach(sidebar)
+if (dialog) scope.attach(dialog)
 
 // Update the palette — all attached elements update instantly
 scope.applyPalette(generatePaletteFromHex('#00ff00', { scheme: 'vibrant' }))
 
 // Detach from a specific element
-scope.detach(document.getElementById('dialog'))
+if (dialog) scope.detach(dialog)
 
 // Clean up: removes the style element and detaches from all tracked elements
 scope.remove()
@@ -545,4 +525,4 @@ detachAllScopes(myElement)
 
 ### Browser Only
 
-All palette functions are browser-only. `getDefaultPalette()` and `createPaletteScope()` throw in SSR. `applyPalette()` and `resetPalette()` silently no-op in SSR.
+`generatePaletteFromHex()` is a pure function and can run in Node or SSR. Image extraction and DOM palette application require a browser. `getDefaultPaletteConfig()`, an uncached `getDefaultPalette()`, and `createPaletteScope()` throw without a document; `applyPalette()` and `resetPalette()` no-op there. Initialize DOM APIs after mounting and remove scopes on unmount.

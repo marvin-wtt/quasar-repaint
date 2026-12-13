@@ -4,6 +4,13 @@ A wrapper around Quasar's `QBtnGroup` that provides MD3 Expressive defaults and 
 
 Quasar's `QBtnGroup` has the opposite defaults — connected is default, and the `stretch` prop is repurposed by the MD3E theme to mean "standard group." This wrapper inverts that so you don't have to think about the underlying prop mapping.
 
+Import wrappers locally in `<script setup>` (or register them globally). Examples below assume a shared `styles` array or `view` selection model:
+
+```ts
+import { Md3eBtnGroup } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtnGroup'
+import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+```
+
 ## Why `stretch` Is Repurposed
 
 Quasar's original `stretch` prop made buttons fill their container's height (`align-self: stretch`). This concept has no place in MD3E's design system, where button sizing follows a strict token-based scale. The MD3E theme repurposes the `stretch` CSS class to trigger the standard button group variant instead. `Md3eBtnGroup` abstracts this away — you just use `connected` or don't.
