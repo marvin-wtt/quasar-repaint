@@ -1,4 +1,6 @@
-# @anoyomoose/q2-fresh-paint-core
+# @inscriva/q2-fresh-paint-core
+
+Originally created by **[Anoyomoose](https://github.com/anoyomoose)** as **[Fresh Paint Core](https://github.com/anoyomoose/q2-fresh-paint-core)**. Maintained independently as part of Quasar Repaint; this is not an official upstream release.
 
 Quasar theming engine — a Vite plugin that applies Sass-based theme overrides to Quasar components. Supports multiple themes stacked in sequence.
 
@@ -10,19 +12,19 @@ Install the core engine alongside a theme package:
 
 ```bash
 # or equivalent for your package manager
-pnpm add @anoyomoose/q2-fresh-paint-core @anoyomoose/q2-fresh-paint-md3e
+pnpm add @inscriva/q2-fresh-paint-core @inscriva/q2-fresh-paint-md3e
 ```
 
 Add `freshPaint()` to your `quasar.config.js`. In a Quasar project, Vite plugins are registered inside `build.vitePlugins`, and boot files (runtime JS that runs at app startup) go in the `boot` array. The `~` prefix tells Quasar to resolve from `node_modules`:
 
 ```js
-import { freshPaint } from '@anoyomoose/q2-fresh-paint-core'
-import { md3eTheme } from '@anoyomoose/q2-fresh-paint-md3e'
+import { freshPaint } from '@inscriva/q2-fresh-paint-core'
+import { md3eTheme } from '@inscriva/q2-fresh-paint-md3e'
 
 export default defineConfig({
   boot: [
     // Theme boot file — patches component prop defaults at runtime
-    '~@anoyomoose/q2-fresh-paint-md3e/boot'
+    '~@inscriva/q2-fresh-paint-md3e/boot'
   ],
 
   build: {
@@ -97,7 +99,7 @@ The theme package exports a factory function that returns a `ThemeDescriptor` po
 ```ts
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { ThemeDescriptor } from '@anoyomoose/q2-fresh-paint-core'
+import type { ThemeDescriptor } from '@inscriva/q2-fresh-paint-core'
 
 export function myTheme(): ThemeDescriptor {
   const pkgDir = dirname(fileURLToPath(import.meta.url))
@@ -205,12 +207,12 @@ Generated variables sit between user overrides and package variables in priority
 
 Some theme behavior cannot be expressed in CSS alone — for example, setting default component props (`noCaps`, `unelevated`) or attaching DOM observers. These are handled by boot files: runtime JavaScript that runs when the app starts.
 
-Boot files are exported separately from the theme package (e.g., `@anoyomoose/q2-fresh-paint-md3e/boot`) and registered by the user in the `quasar.config.js` boot array. The core engine does not manage boot files — they are a convention between the theme package and the user.
+Boot files are exported separately from the theme package (e.g., `@inscriva/q2-fresh-paint-md3e/boot`) and registered by the user in the `quasar.config.js` boot array. The core engine does not manage boot files — they are a convention between the theme package and the user.
 
 ```js
 // quasar.config.js
 boot: [
-  '~@anoyomoose/q2-fresh-paint-md3e/boot'
+  '~@inscriva/q2-fresh-paint-md3e/boot'
 ]
 ```
 
@@ -296,7 +298,7 @@ The file types have different override semantics:
 
   ```scss
   // src/theme/md3e/base.scss
-  @import '@anoyomoose/q2-fresh-paint-md3e/dist/theme/base.scss';
+  @import '@inscriva/q2-fresh-paint-md3e/dist/theme/base.scss';
 
   // Additional global styles
   .my-custom-class { ... }
@@ -306,7 +308,7 @@ The file types have different override semantics:
 
   ```scss
   // src/theme/md3e/components/QBtn.scss
-  @import '@anoyomoose/q2-fresh-paint-md3e/dist/theme/components/QBtn.scss';
+  @import '@inscriva/q2-fresh-paint-md3e/dist/theme/components/QBtn.scss';
 
   // Additional overrides
   .q-btn { letter-spacing: 0.05em; }

@@ -1,6 +1,6 @@
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { ThemeDescriptor } from '@anoyomoose/q2-fresh-paint-core'
+import type { ThemeDescriptor } from '@inscriva/q2-fresh-paint-core'
 import { generateMd3eVariables } from './palette-generator.js'
 import type { ColorScheme, SchemeConfig } from './palette-generator.js'
 export type { ColorScheme, SchemeConfig }

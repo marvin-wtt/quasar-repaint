@@ -65,7 +65,7 @@ Retain the original palette baseline and provenance in `tests/fixtures/palette`,
 ## Decisions for the owner
 
 - Confirm the monorepo/two-package boundary, private vendor snapshot, pinned OkLAB dependency and focused M5/M6 variant correction.
-- Choose final npm names/scope. Minimal-rename suggestion: `@marvin-wtt/q2-fresh-paint-core` and `@marvin-wtt/q2-fresh-paint-md3e`, keeping this repository named `quasar-repaint`. Scope control and name availability have not been established.
+- Owner-selected public names: `@inscriva/q2-fresh-paint-core` and `@inscriva/q2-fresh-paint-md3e`, keeping this repository named `quasar-repaint`. Publishing authorization is separate from the chosen scope. Repository metadata must use the actual eventual public remote; no repository URL is assumed during local preparation.
 - Confirm the independent `0.1.0-alpha.0` starting line and initial Inscriva-aligned version matrix.
 
 Release credentials, public repository creation, pushing and npm publication are not prerequisites for local implementation and remain outside the authorization given so far.

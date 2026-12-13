@@ -1,14 +1,38 @@
 {
   "name": "quasar-repaint",
-  "version": "1.0.0",
-  "description": "",
-  "main": "dist/index.js",
+  "version": "0.0.0",
+  "description": "Independent maintenance of Anoyomoose's Fresh Paint for Quasar 2",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "build": "tsc"
+    "build": "corepack pnpm -r --filter \"./vendor/**\" --filter \"./packages/**\" run build",
+    "typecheck": "corepack pnpm -r --filter \"./vendor/**\" --filter \"./packages/**\" run typecheck",
+    "lint": "eslint packages/*/src scripts tests",
+    "test": "node --test tests/core.test.mjs tests/palette.test.mjs tests/sass.test.mjs tests/vendor.test.mjs",
+    "dev": "corepack pnpm --filter @quasar-repaint/playground dev",
+    "build:playground": "corepack pnpm --filter @quasar-repaint/playground build",
+    "test:browser": "playwright test",
+    "test:package": "node scripts/verify-packages.mjs",
+    "changeset": "changeset",
+    "version:packages": "changeset version"
   },
   "dependencies": {},
   "devDependencies": {
-    "typescript": "^6.0.3"
+    "@types/node": "24.13.2",
+    "@playwright/test": "1.66.0",
+    "eslint": "9.39.1",
+    "globals": "17.6.0",
+    "typescript-eslint": "8.57.0",
+    "tsup": "8.5.1",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "quasar": "2.35.3",
+    "vue": "3.5.45",
+    "sass": "1.108.2",
+    "sass-embedded": "1.108.2"
   },
   "private": true
 }

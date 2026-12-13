@@ -10,3 +10,10 @@ yarn-error.log*
 
 .vscode/*
 .idea/*
+**/dist/
+**/node_modules/
+**/.quasar/
+/artifacts/
+/playwright-report/
+/test-results/
+*.tsbuildinfo

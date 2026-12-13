@@ -1,18 +1,11 @@
+import { cp } from 'node:fs/promises'
 import { defineConfig } from 'tsup'
 
-export default defineConfig([
-  {
-    entry: ['src/index.ts', 'src/palette.ts'],
-    format: ['esm', 'cjs'],
-    dts: true,
-    clean: true,
-    sourcemap: true,
-    shims: true,
-    noExternal: ['@material/material-color-utilities', 'ok-material-colors'],
-    external: ['vue', 'quasar'],
-  },
-  {
+export default defineConfig({
     entry: {
+      index: 'src/index.ts',
+      palette: 'src/palette.ts',
+      'theme/boot': 'src/theme/boot.ts',
       'components/Md3eBtn': 'src/components/Md3eBtn.ts',
       'components/Md3eBtnGroup': 'src/components/Md3eBtnGroup.ts',
       'components/Md3eFab': 'src/components/Md3eFab.ts',
@@ -22,16 +15,14 @@ export default defineConfig([
     },
     format: ['esm', 'cjs'],
     outDir: 'dist',
-    dts: true,
+    dts: { resolve: ['ok-material-colors'] },
+    clean: true,
+    shims: true,
     sourcemap: true,
-    external: ['vue', 'quasar'],
-  },
-  {
-    entry: { 'theme/boot': 'src/theme/boot.ts' },
-    format: ['esm', 'cjs'],
-    outDir: 'dist',
-    dts: false,
-    sourcemap: true,
+    noExternal: ['@quasar-repaint/material-color-utilities', 'ok-material-colors'],
     external: ['vue', 'quasar', 'quasar/wrappers'],
-  },
-])
+    async onSuccess() {
+      // Copy stylesheet assets after the single JS/declaration build, including watch rebuilds.
+      await cp('src/theme', 'dist/theme', { recursive: true, filter: source => !source.endsWith('.ts') })
+    },
+})

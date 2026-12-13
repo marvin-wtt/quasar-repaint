@@ -1,0 +1,7 @@
+# Material Color Utilities source snapshot
+
+Private build adapter for Google's [Material Color Utilities](https://github.com/material-foundation/material-color-utilities), licensed under Apache-2.0. Source: `typescript/` at commit `91da30d89e70c3dc9575ec71a1ebe8874d881f29`. The `src/` files are unchanged upstream TypeScript, excluding upstream test files; the adapter configuration belongs to Quasar Repaint. The original source headers and license are retained. `snapshot.json` records normalized LF source digests.
+
+This snapshot supplies the 2026 color specification and `SchemeCmf` absent from npm `@material/material-color-utilities@0.4.0`. It is bundled into MD3E, never published as another package, and needs no submodule initialization or sibling checkout.
+
+Our goal is to remove this snapshot. When an npm release offers the required API, test that exact release on a dedicated branch with the complete original HCT/OkLAB fixture matrix, custom scheme/seed cases, build/runtime switching, types, and isolated ESM/CJS consumers. Any token change requires explicit review rather than silently updating the original fixtures. Once accepted, switch MD3E to the exact registry version, remove this adapter and its source, update the shared lockfile and notices, and rerun clean Windows/Linux package and browser checks. Original upstream provenance and the fixed original fixtures remain in history and documentation. See `docs/UPSTREAM_WORKFLOW.md` for the acceptance procedure.

@@ -15,8 +15,8 @@ import {
   SchemeTonalSpot,
   SchemeVibrant,
   TonalPalette,
-} from '@material/material-color-utilities'
-import type { DynamicScheme } from '@material/material-color-utilities'
+} from '@quasar-repaint/material-color-utilities'
+import type { DynamicScheme } from '@quasar-repaint/material-color-utilities'
 import {
   generatePalette as okGeneratePalette,
   harmonize as okHarmonize,

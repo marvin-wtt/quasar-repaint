@@ -1,10 +1,10 @@
 // Runtime palette API — browser-only entry point
-// Import from '@anoyomoose/q2-fresh-paint-md3e/palette'
+// Import from '@inscriva/q2-fresh-paint-md3e/palette'
 
 import {
   hexFromArgb,
   sourceColorFromImage,
-} from '@material/material-color-utilities'
+} from '@quasar-repaint/material-color-utilities'
 import {
   generatePalette,
 } from './palette-generator.js'

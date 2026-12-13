@@ -1,8 +1,10 @@
-# @anoyomoose/q2-fresh-paint-md3e
+# @inscriva/q2-fresh-paint-md3e
+
+Originally created by **[Anoyomoose](https://github.com/anoyomoose)** as **[Fresh Paint MD3E](https://github.com/anoyomoose/q2-fresh-paint-md3e)**. Maintained independently as part of Quasar Repaint; this is not an official upstream release.
 
 Material Design 3 Expressive (MD3E) theme for Quasar Framework v2. Generates a full MD3 color palette from a single source color using `@material/material-color-utilities`, maps it to Quasar's Sass variable system, and provides component style overrides, shape/motion tokens, and MD3E-specific components.
 
-Requires [`@anoyomoose/q2-fresh-paint-core`](https://github.com/anoyomoose/q2-fresh-paint-core) as the theme engine.
+Requires [`@inscriva/q2-fresh-paint-core`](https://github.com/anoyomoose/q2-fresh-paint-core) as the theme engine.
 
 ## About
 
@@ -45,18 +47,18 @@ Note that the UI Playground hardcodes colors in many (many!) places, which fight
 
 ```bash
 # or equivalent for your package manager
-pnpm add @anoyomoose/q2-fresh-paint-core @anoyomoose/q2-fresh-paint-md3e
+pnpm add @inscriva/q2-fresh-paint-core @inscriva/q2-fresh-paint-md3e
 ```
 
 Configure in `quasar.config.js`:
 
 ```js
-import { freshPaint } from '@anoyomoose/q2-fresh-paint-core'
-import { md3eTheme } from '@anoyomoose/q2-fresh-paint-md3e'
+import { freshPaint } from '@inscriva/q2-fresh-paint-core'
+import { md3eTheme } from '@inscriva/q2-fresh-paint-md3e'
 
 export default defineConfig({
   boot: [
-    '~@anoyomoose/q2-fresh-paint-md3e/boot'
+    '~@inscriva/q2-fresh-paint-md3e/boot'
   ],
 
   build: {
@@ -244,16 +246,16 @@ These are convenience wrappers and not required to be used.
 All `Md3e...` components have an `M...` alias for easier typing! The full name is always used in other examples. Both
 are shown in this section, though you would pick one to use.
 
-The import path is always `@anoyomoose/q2-fresh-paint-md3e/components/<fullname>`
+The import path is always `@inscriva/q2-fresh-paint-md3e/components/<fullname>`
 
 ```ts
-import { Md3eBtn, MBtn } from '@anoyomoose/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn, MBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
 ```
 
 Or register locally in a component:
 
 ```ts
-import { Md3eBtn, MBtn } from '@anoyomoose/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn, MBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
 
 export default {
   components: { Md3eBtn, MBtn },
@@ -263,7 +265,7 @@ export default {
 Register globally in your app entry point:
 
 ```ts
-import { Md3eBtn, MBtn } from '@anoyomoose/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn, MBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
 
 app.component('Md3eBtn', Md3eBtn)
 app.component('MBtn', MBtn)
@@ -556,7 +558,7 @@ Secondary tabs should have `inline-label` and *wide* indicators:
 
 ## Boot File
 
-The boot file (`~@anoyomoose/q2-fresh-paint-md3e/boot`) must be registered in the `boot` array of `quasar.config.js`. It runs at app startup and does two things:
+The boot file (`~@inscriva/q2-fresh-paint-md3e/boot`) must be registered in the `boot` array of `quasar.config.js`. It runs at app startup and does two things:
 
 **1. Component prop defaults** -- patches the following Quasar components to match MD3E conventions:
 

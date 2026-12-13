@@ -1,1 +1,2 @@
 tests/fixtures/palette/*.json text eol=lf
+vendor/material-color-utilities/src/** text eol=lf

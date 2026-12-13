@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - vendor/*
+  - apps/*
+
+minimumReleaseAge: 1440
+
+allowBuilds:
+  esbuild: true
+  '@parcel/watcher': true
