@@ -1,0 +1,376 @@
+{
+  "officialVersion": "0.4.0",
+  "officialTarballIntegrity": "sha512-dlq6VExJReb8dhjj3a/yTigr3ncNwoFmL5Iy2ENtbDX03EmNeOEdZ+vsaGrj7RTuO+mB7L58II4LCsl4NpM8uw==",
+  "nativeEsmImport": {
+    "passed": false,
+    "code": "ERR_MODULE_NOT_FOUND",
+    "message": "Cannot find module '<scratch>\\node_modules\\@material\\material-color-utilities\\dynamiccolor\\dynamic_color' imported from <scratch>\\node_modules\\@material\\material-color-utilities\\dynamiccolor\\color_spec_2025.js"
+  },
+  "deepImport": {
+    "passed": false,
+    "code": "ERR_PACKAGE_PATH_NOT_EXPORTED"
+  },
+  "extensionlessImports": [
+    {
+      "file": "dynamiccolor/color_spec.d.ts",
+      "specifier": "./dynamic_color"
+    },
+    {
+      "file": "dynamiccolor/color_spec_2021.d.ts",
+      "specifier": "./dynamic_scheme"
+    },
+    {
+      "file": "dynamiccolor/color_spec_2025.d.ts",
+      "specifier": "./dynamic_color"
+    },
+    {
+      "file": "dynamiccolor/color_spec_2025.js",
+      "specifier": "./dynamic_color"
+    },
+    {
+      "file": "dynamiccolor/dynamic_color.d.ts",
+      "specifier": "../palettes/tonal_palette"
+    },
+    {
+      "file": "dynamiccolor/dynamic_color.d.ts",
+      "specifier": "./color_spec"
+    },
+    {
+      "file": "dynamiccolor/material_dynamic_colors.d.ts",
+      "specifier": "./dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_content.d.ts",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_content.js",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_expressive.d.ts",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_expressive.js",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_fidelity.d.ts",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_fidelity.js",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_fruit_salad.d.ts",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_fruit_salad.js",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_monochrome.d.ts",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_monochrome.js",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_neutral.d.ts",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_neutral.js",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_rainbow.d.ts",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_rainbow.js",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_tonal_spot.d.ts",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_tonal_spot.js",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_vibrant.d.ts",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    },
+    {
+      "file": "scheme/scheme_vibrant.js",
+      "specifier": "../dynamiccolor/dynamic_scheme"
+    }
+  ],
+  "typeChecks": {
+    "Bundler": [
+      {
+        "code": 2724,
+        "file": "probe.mts",
+        "message": "'\"@material/material-color-utilities\"' has no exported member named 'SchemeCmf'. Did you mean 'Scheme'?"
+      },
+      {
+        "code": 2305,
+        "file": "probe.mts",
+        "message": "Module '\"@material/material-color-utilities\"' has no exported member 'SpecVersion'."
+      },
+      {
+        "code": 2345,
+        "file": "probe.mts",
+        "message": "Argument of type '\"2026\"' is not assignable to parameter of type 'SpecVersion | undefined'."
+      }
+    ],
+    "NodeNext": [
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/dynamiccolor/color_spec.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './dynamic_color.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/dynamiccolor/color_spec_2021.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/dynamiccolor/color_spec_2025.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './dynamic_color.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/dynamiccolor/dynamic_color.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../palettes/tonal_palette.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/dynamiccolor/dynamic_color.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './color_spec.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/dynamiccolor/material_dynamic_colors.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/scheme/scheme_content.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../dynamiccolor/dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/scheme/scheme_expressive.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../dynamiccolor/dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/scheme/scheme_fidelity.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../dynamiccolor/dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/scheme/scheme_fruit_salad.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../dynamiccolor/dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/scheme/scheme_monochrome.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../dynamiccolor/dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/scheme/scheme_neutral.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../dynamiccolor/dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/scheme/scheme_rainbow.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../dynamiccolor/dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/scheme/scheme_tonal_spot.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../dynamiccolor/dynamic_scheme.js'?"
+      },
+      {
+        "code": 2835,
+        "file": "node_modules/@material/material-color-utilities/scheme/scheme_vibrant.d.ts",
+        "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../dynamiccolor/dynamic_scheme.js'?"
+      },
+      {
+        "code": 2724,
+        "file": "probe.mts",
+        "message": "'\"@material/material-color-utilities\"' has no exported member named 'SchemeCmf'. Did you mean 'Scheme'?"
+      },
+      {
+        "code": 2305,
+        "file": "probe.mts",
+        "message": "Module '\"@material/material-color-utilities\"' has no exported member 'SpecVersion'."
+      },
+      {
+        "code": 2345,
+        "file": "probe.mts",
+        "message": "Argument of type '\"2026\"' is not assignable to parameter of type 'SpecVersion | undefined'."
+      }
+    ]
+  },
+  "esbuild": {
+    "rootBundlePassed": true,
+    "requiredRuntimeExportsMissing": [
+      "SchemeCmf"
+    ]
+  },
+  "materialDynamicColorsMethodsPresent": true,
+  "tokenMethodsMissing": [],
+  "unmodifiedGeneratorBundle": {
+    "passed": false,
+    "errors": [
+      "No matching export in \"<scratch>/node_modules/@material/material-color-utilities/index.js\" for import \"SchemeCmf\""
+    ]
+  },
+  "diagnosticPaletteComparisons": {
+    "requested2026": {
+      "attempted": 228,
+      "equal": 180,
+      "different": 48,
+      "errors": 0,
+      "cmfHctUnavailable": 12,
+      "examples": [
+        {
+          "hex": "#6750a4",
+          "oklab": false,
+          "scheme": "tonalSpot",
+          "contrastLevel": -1,
+          "differentTokenCount": 100,
+          "differences": [
+            {
+              "mode": "light",
+              "token": "primary",
+              "expected": "#655789",
+              "actual": "#7b6ba7"
+            },
+            {
+              "mode": "light",
+              "token": "primary-dim",
+              "expected": "#6e6092",
+              "actual": "#6e5f99"
+            },
+            {
+              "mode": "light",
+              "token": "on-primary",
+              "expected": "#fdf7ff",
+              "actual": "#fffbff"
+            },
+            {
+              "mode": "light",
+              "token": "primary-container",
+              "expected": "#d4c3fd",
+              "actual": "#e0d2ff"
+            },
+            {
+              "mode": "light",
+              "token": "on-primary-container",
+              "expected": "#493c6c",
+              "actual": "#8171ac"
+            }
+          ]
+        },
+        {
+          "hex": "#008577",
+          "oklab": false,
+          "scheme": "tonalSpot",
+          "contrastLevel": -1,
+          "differentTokenCount": 99,
+          "differences": [
+            {
+              "mode": "light",
+              "token": "primary",
+              "expected": "#206a60",
+              "actual": "#298275"
+            },
+            {
+              "mode": "light",
+              "token": "primary-dim",
+              "expected": "#2b7368",
+              "actual": "#157469"
+            },
+            {
+              "mode": "light",
+              "token": "on-primary",
+              "expected": "#e2fff8",
+              "actual": "#f4fffb"
+            },
+            {
+              "mode": "light",
+              "token": "primary-container",
+              "expected": "#a9f0e3",
+              "actual": "#95e8d9"
+            },
+            {
+              "mode": "light",
+              "token": "on-primary-container",
+              "expected": "#095c52",
+              "actual": "#30877b"
+            }
+          ]
+        },
+        {
+          "hex": "#000000",
+          "oklab": false,
+          "scheme": "tonalSpot",
+          "contrastLevel": -1,
+          "differentTokenCount": 95,
+          "differences": [
+            {
+              "mode": "light",
+              "token": "primary",
+              "expected": "#884d60",
+              "actual": "#a55f76"
+            },
+            {
+              "mode": "light",
+              "token": "primary-dim",
+              "expected": "#925669",
+              "actual": "#97536a"
+            },
+            {
+              "mode": "light",
+              "token": "on-primary",
+              "expected": "#fff7f7",
+              "actual": "#fffbff"
+            },
+            {
+              "mode": "light",
+              "token": "primary-container",
+              "expected": "#f9afc5",
+              "actual": "#ffcbd9"
+            },
+            {
+              "mode": "light",
+              "token": "on-primary-container",
+              "expected": "#622d40",
+              "actual": "#ac647c"
+            }
+          ]
+        }
+      ]
+    },
+    "forced2025": {
+      "attempted": 228,
+      "equal": 228,
+      "different": 0,
+      "errors": 0,
+      "cmfHctUnavailable": 12,
+      "examples": []
+    }
+  }
+}

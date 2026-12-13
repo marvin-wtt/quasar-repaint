@@ -57,6 +57,8 @@ All 38 Material TypeScript source files embedded in MD3E's published shared-chun
 
 Recommendation: commit an attributed snapshot of the required TypeScript source tree at this revision, with the original license and a provenance/update document. Build it through a private workspace adapter and bundle the required JS into MD3E. Keep upstream source separate from our build configuration. This avoids recursive-clone requirements, a large upstream multi-language checkout, and reliance on an unpublished registry API. Do not copy built baseline JS as the maintained implementation.
 
+The follow-up [official npm replacement investigation](MATERIAL_NPM_REPLACEMENT.md) distinguishes the exact CMF/2026 API blockers from ESM/declaration packaging defects, reviews upstream issues #175/#195/#186 and related PRs, and links a local replacement tracking-issue draft. The vendor remains unchanged during that investigation.
+
 ### OkLAB library
 
 Source: [anoyomoose/ok-material-colors](https://github.com/anoyomoose/ok-material-colors), current head `6b3639cea5a6e401f133355aedac02d724034d88`, version `0.1.1`. The registry package exists.
