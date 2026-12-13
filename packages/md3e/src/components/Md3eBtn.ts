@@ -38,6 +38,7 @@
  */
 
 import { h, computed, defineComponent } from 'vue'
+import type { PropType } from 'vue'
 import { QBtn } from 'quasar'
 
 export const Md3eBtn = defineComponent({
@@ -54,13 +55,13 @@ export const Md3eBtn = defineComponent({
      * - undefined: normal button (no toggle behavior)
      * - null: toggle mode, nothing selected
      */
-    modelValue: { default: undefined },
+    modelValue: { type: null as unknown as PropType<any>, default: undefined },
 
     /**
      * Value for group selection modes. Button is selected when
      * modelValue === value (single) or modelValue.includes(value) (multi).
      */
-    value: { default: undefined },
+    value: { type: null as unknown as PropType<any>, default: undefined },
 
     /** Use primary color family */
     primary: Boolean,

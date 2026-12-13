@@ -5,7 +5,6 @@ import {
   QBtn,
   QBtnDropdown,
   QChip,
-  QSlider,
   QTabs,
 } from 'quasar'
 

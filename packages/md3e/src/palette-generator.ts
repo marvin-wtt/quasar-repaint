@@ -20,9 +20,8 @@ import type { DynamicScheme } from '@quasar-repaint/material-color-utilities'
 import {
   generatePalette as okGeneratePalette,
   harmonize as okHarmonize,
-  presets as okPresets,
 } from 'ok-material-colors'
-import type { SchemeConfig, RelativeSaturation } from 'ok-material-colors'
+import type { SchemeConfig } from 'ok-material-colors'
 export type { SchemeConfig, RelativeSaturation } from 'ok-material-colors'
 export { presets as okPresets } from 'ok-material-colors'
 
