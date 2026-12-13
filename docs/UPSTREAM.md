@@ -1,6 +1,6 @@
 # Upstream inspection
 
-Inspected on 2026-12-13. This records the pre-implementation audit, not a completed fork or release. Local audit checkouts and downloaded artifacts are under ignored `tmp/`; no upstream history has been imported into this repository yet.
+Initial inspection: 2026-12-13. This retains the original audit with an implementation update: both histories are now imported (`9dba265` core, `ec590e9` MD3E), with an independently buildable workspace in `58f5643`. The selected upstream commits are ancestors of `main`. Audit clones/downloads remain disposable under ignored `tmp/`; local builds no longer depend on them. No release has been pushed or published.
 
 ## Why four repositories were cloned
 
@@ -88,7 +88,7 @@ The backend has a separate Vite `8.4.0`; it is not the frontend target. Inscriva
 
 ## History import proposal
 
-This workspace currently has no Git commits and contains staged and unstaged owner work. Preserve it and establish the initial repository snapshot before importing histories.
+At the initial audit this workspace had no commits and contained staged and unstaged owner work. It was preserved in the initial snapshot before the two upstream histories were imported. The procedure below records the selected import/update strategy.
 
 After architecture agreement, add distinct `upstream-core` and `upstream-md3e` remotes, fetch without pushing, and use non-squashed `git subtree add --prefix=packages/core ... <pinned-sha>` and the corresponding MD3E import. Keep imports separate from workspace/build conversion and fixes. Preserve licenses and useful docs. Replace the imported nested Material gitlink with the recorded vendor snapshot as a separate documented conversion; do not leave a misplaced nested `.gitmodules` registration.
 

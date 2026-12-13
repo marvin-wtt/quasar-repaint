@@ -85,5 +85,33 @@ test('C4: Windows entry IDs, Vue style queries and ordinary JavaScript', t => {
   const scss = "@import '/node_modules/quasar/src/css/variables.sass';\n.box { color: red; }";
   for (const id of ['/App.vue?vue&type=style&lang.scss', '/App.scss']) assert(plugin.transform(scss, id).code.includes("variables.scss';"));
   assert.equal(plugin.transform(source, '/ordinary.js'), null);
-  assert.equal(plugin.transform('.box {}', '/ordinary.scss'), null);
+  assert(plugin.transform('.box {}', '/ordinary.scss').code.includes('/theme/variables.scss'));
+});
+
+test('modern Quasar comma imports and inline SCSS retain app-variable precedence', t => {
+  const dir = fixture(t);
+  write(dir, 'package.json', '{}');
+  write(dir, 'theme/variables.scss');
+  const plugin = freshPaint({ themes: [{ name: 'test', dir: path.join(dir, 'theme') }] });
+  plugin.configResolved({ root: dir });
+  const code = "@import 'app-variables.scss', 'quasar/src/css/variables.sass';.box { color: $primary; }";
+  const output = plugin.transform(code, '/App.vue?vue&type=style&lang.scss').code;
+  assert(output.indexOf("@import 'app-variables.scss';") < output.indexOf('/theme/variables.scss'));
+  assert(output.indexOf('/theme/variables.scss') < output.indexOf("@import 'quasar/src/css/variables.sass';"));
+  assert(output.includes('.box { color: $primary; }'));
+});
+
+test('optimized variable closures still receive theme variables after Sass module directives', t => {
+  const dir = fixture(t);
+  write(dir, 'package.json', '{}');
+  const themeDir = path.join(dir, "theme's directory");
+  write(themeDir, 'variables.scss');
+  write(themeDir, 'components/QBtn.scss');
+  const plugin = freshPaint({ themes: [{ name: 'test', dir: themeDir }] });
+  plugin.configResolved({ root: dir });
+  const code = "@use 'sass:math';\r\n@import '/quasar/variable-closure.scss';\r\n.box { color: $md3-primary; }";
+  const output = plugin.transform(code, '/ordinary.scss').code;
+  assert(output.startsWith("@use 'sass:math';\n@import '"));
+  assert(output.includes("theme\\'s directory/variables.scss"));
+  assert(!output.includes('components/QBtn.scss'), 'ordinary Sass is not a Quasar entry');
 });

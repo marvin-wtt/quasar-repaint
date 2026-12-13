@@ -1,6 +1,6 @@
 # Proposed implementation approach
 
-Status: for owner agreement, before implementation. Read with [upstream evidence](UPSTREAM.md) and the [per-patch ledger](PATCH_MIGRATION.md).
+Status: architecture and upstream workflow approved by the owner; public scope selected as `@inscriva`. This document retains the design rationale. See [validation](VALIDATION.md) for implemented checks and outstanding limits, [upstream evidence](UPSTREAM.md) and the [per-patch ledger](PATCH_MIGRATION.md).
 
 ## Recommendation
 

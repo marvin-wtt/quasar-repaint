@@ -1,5 +1,25 @@
 # Patch reconciliation before implementation
 
+## Implementation status, 2026-12-14
+
+The historical reconciliation below is retained as audit evidence. All listed fixes are now present in maintained source:
+
+| IDs | Implementation | Verification |
+| --- | --- | --- |
+| C1–C2 | Retained imported upstream traversal/appDir; corrected workspace discovery documentation | Root/nested/fallback and explicit appDir tests; isolated ESM/CJS declarations. |
+| C3–C4 | Retained Windows normalization; source fix `7394f8e` adds quoted paths, modern comma/inline imports, optimized closures, module ordering and entry diagnostics | Core unit cases, both Sass implementations/source modes, real CLI and isolated Vite builds. |
+| M1 | Retained imported 328px picker size | Sass compilation and browser layout/narrow/zoom scenarios. |
+| M2 | Ported in `49acc6a` | Browser populated/focused prompt label stays in its form. Options separated by an hr retain Quasar's existing 16px padding. |
+| M3 | Ported in `49acc6a` | Browser active item/router side inheritance and inactive muted side. |
+| M4 | Ported in `49acc6a` | Browser two-line menu height, non-overlap and scrolling. |
+| M5–M6 | Ported in `49acc6a`, using a private selected-foreground variable to preserve the vibrant variant | Browser normal/vibrant and QSelect contrast, side colors and keyboard selection. |
+| M7 | Ported in `49acc6a` | Browser date/time/color popup framing and ordinary menu cases. |
+| M8 | Ported in `49acc6a` | Browser light/dark plain/typed notification contrast and explicit color preservation. |
+
+Commit `dd037a1` separately fixes the original button declaration's model type without adding runtime validation. All 240 palette cases pass built ESM/CJS; 36 browser scenarios pass Chromium/Firefox. See [validation](VALIDATION.md) for commands and limits. Source fixes remain separate from package branding/restructuring. No upstream PR has been submitted.
+
+## Historical pre-implementation audit
+
 Audit date: 2026-12-13. Sources: core `1e4c04f33411ef553de0e3de83da87ebec794865`; MD3E `b73d8c94ace9c9aa066a3295963b38e4927bb7ba`. See [provenance](UPSTREAM.md) for release commits, tarball checks and source comparisons.
 
 Both complete patch files were read. Both apply cleanly to the exact original npm artifacts. No source fixes have been ported yet. Source presence and static cascade analysis do not establish rendered behavior; every regression below still needs execution against the rebuilt packages.

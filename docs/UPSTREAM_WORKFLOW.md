@@ -1,6 +1,22 @@
 # Upstream collaboration and attribution
 
-This is the agreed requirement for the proposed Git layout, not a claim that the source imports have already occurred. As of this review, the real repository has an unborn `main` branch, no commits and no upstream remotes. The initial branch was changed from `master` to `main` at the owner's request without creating commits or disturbing staged work.
+Both original histories are now imported as non-squashed subtrees on `main`: core in `9dba265`, MD3E in `ec590e9`, following the initial audit snapshot `21af6de`. Source fixes, workspace conversion and consumer integration remain separate changes. The workflow below applies to those actual imports.
+
+## Remotes after a fresh clone
+
+Named remotes are local configuration and do not travel with a clone. Keep `origin` pointing at Quasar Repaint and configure these separately:
+
+```powershell
+git remote -v
+git remote add upstream-core https://github.com/anoyomoose/q2-fresh-paint-core.git
+git remote add upstream-md3e https://github.com/anoyomoose/q2-fresh-paint-md3e.git
+git config remote.upstream-core.tagOpt --no-tags
+git config remote.upstream-md3e.tagOpt --no-tags
+git fetch --no-tags upstream-core
+git fetch --no-tags upstream-md3e
+```
+
+For an existing name, inspect `git remote get-url <name>` first and deliberately correct it with `git remote set-url <name> <url>` if necessary. Avoid importing unnamespaced tags: both upstreams have tags such as `v0.1.0`. Fetching without tags still obtains their branch histories and selected commits. No upstream fetch or recursive checkout is required just to build; all maintained source is already in this repository.
 
 ## Pulling upstream updates
 
@@ -37,7 +53,24 @@ git -C tmp/contrib-md3e-<topic> log upstream-md3e/main..HEAD
 
 Use separate contribution branches and, once authorized, separate fork remotes for the two original repositories. A future push targets the owner's fork of the relevant upstream, followed by a PR back to Anoyomoose's repository. Pushing and creating/submitting PRs require the owner's explicit authorization; none of those steps has been performed. For M8, review the existing upstream Notify PR before proposing another PR for the same change.
 
-This design supports incoming upstream updates and outgoing selective fixes. A local disposable-repository round-trip test was executed on 2026-12-13: it preserved original history, imported a subtree, added a separate branding commit and source-fix commit, merged an independent upstream update, split the subtree, and cherry-picked only the fix onto an upstream-based worktree. The resulting branch contained one commit changing only the intended source file, retained the original package name and excluded downstream branding. No external service was contacted or pushed to by that test. Actual core/theme imports and their real contribution diffs remain pending implementation and validation.
+This design supports incoming upstream updates and outgoing selective fixes. A local disposable-repository round-trip test was executed on 2026-12-13: it preserved original history, imported a subtree, added a separate branding commit and source-fix commit, merged an independent upstream update, split the subtree, and cherry-picked only the fix onto an upstream-based worktree. The resulting branch contained one commit changing only the intended source file, retained the original package name and excluded downstream branding. No external service was contacted or pushed to by that test. Both real upstream base commits are now ancestors of `main`; no real contribution has been pushed or submitted.
+
+## Contribution cleanup
+
+Inspect and preserve work before removing a contribution checkout:
+
+```powershell
+git -C tmp/contrib-md3e-<topic> status --short
+git log upstream-md3e/main..contrib/md3e-<topic>
+git worktree list
+git worktree remove tmp/contrib-md3e-<topic>
+git branch -d contrib/md3e-<topic>
+git branch -d export/md3e-<topic>
+```
+
+Use the corresponding core names for a core contribution. `git worktree remove` refuses dirty work by default; save it first, and do not delete the directory manually or bypass the check with `--force`. Remove the worktree before its checked-out branch.
+
+Because cherry-picked or upstream-squashed commits have different identities, `git branch -d` can refuse an otherwise redundant branch. Fetch upstream, inspect the accepted PR and compare the actual fix before deliberately using `git branch -D <reviewed-local-branch>` for that one redundant local ref. Keep an archival ref if uncertain; never automate forced deletion. For already missing directories, inspect `git worktree prune --dry-run --verbose` before pruning stale records. Remote branch deletion is an external push and still requires explicit approval.
 
 ## Keeping changes separable
 
@@ -55,7 +88,7 @@ For each upstreamable fix, record the monorepo commit, original base revision, r
 
 ## Prominent credit in READMEs
 
-The repository's main README now credits **Anoyomoose in the opening paragraph**, links both original Fresh Paint repositories, credits the OkLAB library, and explains independent maintenance. Credit is not confined to license files or a footer.
+The main README and both package READMEs credit **Anoyomoose in their opening paragraphs**, link the original projects and explain independent maintenance. The packed-consumer check verifies prominent credit and README inclusion. Credit is not confined to license files or a footer.
 
 When importing packages, keep their original documentation and add an equally prominent opening attribution directly below each package heading. Proposed package text:
 
@@ -68,3 +101,9 @@ Preserve original copyright/license notices, useful acknowledgements and upstrea
 ## Retained regression baseline
 
 Expected original palette outputs live in [`tests/fixtures/palette/`](../tests/fixtures/palette/README.md), outside ignored audit directories. The metadata pins the original artifact, integrity, source revision, matrix and fixture digest. A retained generator verifies the original archive and reproduces the data without sibling checkouts. Implementation tests will compare the fork's built API to these retained values; expected outputs must not be silently overwritten from the fork.
+
+## Material snapshot lifecycle
+
+The root `vendor/` location keeps third-party source and private build configuration outside the MD3E subtree, reducing upstream merge/export conflicts. Only MD3E consumes it; core has no Material dependency. A nested snapshot or submodule could work technically, but would add subtree-export or recursive-checkout maintenance.
+
+Replacing the snapshot with the official npm package is an explicit goal. The [investigation](MATERIAL_NPM_REPLACEMENT.md) and [local tracking draft](issues/replace-material-vendor.md) record the exact CMF/2026 and packaging blockers. Test an exact official release on a dedicated branch with all 240 unchanged original cases in ESM/CJS, strict isolated package consumers, Windows/Linux builds and browser palette behavior. Only after acceptance remove the private snapshot/adapter, update imports/bundling/lockfile/notices and record the accepted version's provenance. Retain the historical fixtures. The existing vendor remains unchanged until then.

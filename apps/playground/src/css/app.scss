@@ -1,0 +1,11 @@
+.playground {
+  max-width: 1080px;
+  margin: auto;
+  padding: 24px;
+}
+.examples { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.sample { min-width: 240px; max-width: 100%; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+section { margin-bottom: 32px; }
+.override-sentinel { --playground-override: #{$repaint-playground-override}; }
+@media (max-width: 600px) { .playground { padding: 12px; } }

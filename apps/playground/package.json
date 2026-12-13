@@ -1,0 +1,25 @@
+{
+  "name": "@quasar-repaint/playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:app": "quasar prepare",
+    "dev": "quasar dev --port 4173 --hostname 127.0.0.1",
+    "build": "quasar build",
+    "preview": "node ../../scripts/serve-playground.mjs",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@inscriva/q2-fresh-paint-core": "workspace:*",
+    "@inscriva/q2-fresh-paint-md3e": "workspace:*",
+    "@quasar/extras": "2.1.0",
+    "quasar": "2.35.3",
+    "vue": "3.5.45",
+    "vue-router": "5.4.0"
+  },
+  "devDependencies": {
+    "@quasar/app-vite": "3.10.4",
+    "vue-tsc": "3.3.5"
+  }
+}

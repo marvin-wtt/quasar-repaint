@@ -10,7 +10,7 @@
   "scripts": {
     "build": "corepack pnpm -r --filter \"./vendor/**\" --filter \"./packages/**\" run build",
     "typecheck": "corepack pnpm -r --filter \"./vendor/**\" --filter \"./packages/**\" run typecheck",
-    "lint": "eslint packages/*/src scripts tests",
+    "lint": "eslint packages/core/src packages/md3e/src scripts tests",
     "test": "node --test tests/core.test.mjs tests/palette.test.mjs tests/sass.test.mjs tests/vendor.test.mjs",
     "dev": "corepack pnpm --filter @quasar-repaint/playground dev",
     "build:playground": "corepack pnpm --filter @quasar-repaint/playground build",
@@ -23,7 +23,7 @@
   "devDependencies": {
     "@types/node": "24.13.2",
     "@playwright/test": "1.66.0",
-    "eslint": "9.39.1",
+    "eslint": "10.5.0",
     "globals": "17.6.0",
     "typescript-eslint": "8.57.0",
     "tsup": "8.5.1",
@@ -32,7 +32,8 @@
     "quasar": "2.35.3",
     "vue": "3.5.45",
     "sass": "1.108.2",
-    "sass-embedded": "1.108.2"
+    "sass-embedded": "1.108.2",
+    "@changesets/cli": "3.2.0"
   },
   "private": true
 }
