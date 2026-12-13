@@ -1,0 +1,302 @@
+// MD3 Expressive QBtnGroup Overrides
+// Appended to QBtnGroup.sass via the Sass importer.
+//
+// Two variants:
+//   - Connected group (default, no `stretch` prop):
+//     2dp gap, pill outer corners, 8dp inner corners, shape morph on press
+//   - Standard group (`stretch` prop → `q-btn-group--stretch`):
+//     12dp gap, individual pill shapes, pressed button grows wider
+//
+// The `stretch` prop's original Quasar meaning (stretch buttons to fill container
+// height via align-self: stretch) is superseded in the MD3E theme to denote the
+// "standard button group" variant.
+
+// =============================================================================
+// 1. CONNECTED BUTTON GROUP (default)
+// =============================================================================
+
+// Override Quasar's box-shadow on the group container
+.q-btn-group {
+  box-shadow: none;
+
+  // Re-enable shadows for elevated buttons inside ANY group type.
+  // Quasar's base QBtnGroup.sass kills :before shadows on grouped buttons.
+  // Apply directly on the button element since :before is suppressed.
+  > .q-btn-item.q-btn--standard:not(.q-btn--push) {
+    box-shadow: $md3-elevation-1;
+  }
+}
+
+// Elevated button hover: +1 level (1→2) in groups.
+// Must target the button element (not :before) since Quasar kills :before shadows in groups.
+body.desktop .q-btn-group > .q-btn-item.q-btn--standard:not(.q-btn--push).q-btn--actionable:hover {
+  box-shadow: $md3-elevation-2;
+}
+
+// Connected group only (not stretch/standard) — shared corners, equal-width buttons.
+// Uses CSS Grid to enforce equal column widths (1fr), matching MD3E spec imagery
+// which only shows equal-width connected groups. inline-grid for default sizing,
+// grid (block-level) when spread prop is used to fill the container.
+// Exclude split dropdowns — the main button and arrow should NOT be equal width.
+.q-btn-group:not(.q-btn-group--stretch):not(.q-btn-dropdown--split):not(.q-btn-toggle) {
+  display: inline-grid !important;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: $md3-button-group-connected-gap;
+
+  &.q-btn-group--spread {
+    display: grid !important;
+  }
+}
+
+.q-btn-group:not(.q-btn-group--stretch):not(.q-btn-toggle) {
+
+  // Override Quasar's border-radius: 0 on inner buttons.
+  // Quasar sets border-radius: 0 via :not(:first-child) and :not(:last-child) selectors
+  // on .q-btn-item — we need !important to beat that.
+
+  // Base: all buttons get inner corner radius
+  > .q-btn {
+    border-radius: $md3-corner-small !important; // 8dp all corners
+    transition: border-radius $md3-shape-morph-duration $md3-shape-morph-curve;
+  }
+
+  // First button: pill left corners, inner right corners
+  > .q-btn:first-child {
+    border-top-left-radius: $md3-button-pill-radius !important;
+    border-bottom-left-radius: $md3-button-pill-radius !important;
+    border-top-right-radius: $md3-corner-small !important;
+    border-bottom-right-radius: $md3-corner-small !important;
+  }
+
+  // Last button: inner left corners, pill right corners
+  > .q-btn:last-child {
+    border-top-right-radius: $md3-button-pill-radius !important;
+    border-bottom-right-radius: $md3-button-pill-radius !important;
+    border-top-left-radius: $md3-corner-small !important;
+    border-bottom-left-radius: $md3-corner-small !important;
+  }
+
+  // Single button: all pill
+  > .q-btn:only-child {
+    border-radius: $md3-button-pill-radius !important;
+  }
+
+  // Shape morph on press: connected buttons morph toward the inner corner size.
+  // Only the pressed button morphs; adjacent buttons stay at resting shape.
+  // Middle buttons: all corners morph to a tighter radius
+  > .q-btn.q-btn--actionable:not(.no-morph):active,
+  > .q-btn.q-btn--actionable:not(.no-morph).q-btn--active {
+    border-radius: calc(#{$md3-corner-small} * 0.5) !important; // 4dp pressed — tighter than resting 8dp
+  }
+
+  // First button pressed: pill left corners morph inward, right stays inner
+  > .q-btn.q-btn--actionable:not(.no-morph):first-child:active,
+  > .q-btn.q-btn--actionable:not(.no-morph):first-child.q-btn--active {
+    border-top-left-radius: $md3-button-pressed-radius !important;
+    border-bottom-left-radius: $md3-button-pressed-radius !important;
+    border-top-right-radius: calc(#{$md3-corner-small} * 0.5) !important;
+    border-bottom-right-radius: calc(#{$md3-corner-small} * 0.5) !important;
+  }
+
+  // Last button pressed: right pill corners morph inward, left stays inner
+  > .q-btn.q-btn--actionable:not(.no-morph):last-child:active,
+  > .q-btn.q-btn--actionable:not(.no-morph):last-child.q-btn--active {
+    border-top-right-radius: $md3-button-pressed-radius !important;
+    border-bottom-right-radius: $md3-button-pressed-radius !important;
+    border-top-left-radius: calc(#{$md3-corner-small} * 0.5) !important;
+    border-bottom-left-radius: calc(#{$md3-corner-small} * 0.5) !important;
+  }
+
+  // Single button pressed: all corners morph like standalone
+  > .q-btn.q-btn--actionable:not(.no-morph):only-child:active,
+  > .q-btn.q-btn--actionable:not(.no-morph):only-child.q-btn--active {
+    border-radius: $md3-button-pressed-radius !important;
+  }
+}
+
+// =============================================================================
+// 2. STANDARD BUTTON GROUP (stretch prop repurposed)
+// =============================================================================
+
+.q-btn-group--stretch:not(.q-btn-toggle) {
+  gap: $md3-button-group-standard-gap;
+
+  // Undo Quasar's group border-radius zeroing — standard group buttons are
+  // independent (spaced apart) so they keep their individual shapes.
+  // Default is pill; .q-btn--square override in QBtn.scss handles square buttons.
+  // flex: 1 ensures buttons fill the container so the widen/shrink interaction
+  // stays centered (without it, padding changes shift the whole group).
+  > .q-btn,
+  > .q-btn:first-child,
+  > .q-btn:last-child,
+  > .q-btn:only-child {
+    border-radius: $md3-button-pill-radius !important;
+    transition: padding $md3-shape-morph-duration $md3-easing-emphasized,
+                border-radius $md3-shape-morph-duration $md3-shape-morph-curve,
+                margin $md3-shape-morph-duration $md3-easing-emphasized;
+  }
+
+  // Square buttons keep their square shape
+  > .q-btn.q-btn--square,
+  > .q-btn.q-btn--square:first-child,
+  > .q-btn.q-btn--square:last-child {
+    border-radius: $md3-corner-medium !important;
+  }
+
+  // Press interaction: active button grows wider, adjacent buttons shrink.
+  // Widening values are approximations — the MD3E spec describes the behavior
+  // but provides no specific dp values for the width change.
+  // Press interaction: active button grows, adjacent shrink symmetrically.
+  // Math: default pad D ≈ 1.143em (16px at 14px), adjacent J = 1.0em.
+  // Middle active = 3D - 2J ≈ 1.43em per side.
+  // Edge active = D + (active-D)/2 ≈ 1.29em per side (half growth, both sides, text centered).
+  // Adjacent always = 1.0em both sides.
+
+  // Shape morph: pressed → square (same as standalone morph target)
+  > .q-btn.q-btn--actionable:not(.no-morph):active,
+  > .q-btn.q-btn--actionable:not(.no-morph).q-btn--active {
+    border-radius: $md3-button-pressed-radius !important;
+  }
+}
+
+// --- Standard group widening on press ---
+// Disabled by .no-widening class or on QBtnToggle (segmented buttons never widen).
+.q-btn-group--stretch:not(.no-widening):not(.q-btn-toggle) {
+
+  // --- Non-round buttons (base padding ~1.14em) ---
+  // Dense buttons are excluded — widening is disabled for dense groups.
+
+  // Middle button pressed: grow both sides (full delta +0.29em)
+  > .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense):not(:first-child):not(:last-child):active,
+  > .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense):not(:first-child):not(:last-child).q-btn--active {
+    padding-left: $md3-button-group-widen-middle;
+    padding-right: $md3-button-group-widen-middle;
+  }
+
+  // Edge button pressed: grow both sides (half delta +0.15em)
+  > .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense):first-child:not(:only-child):active,
+  > .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense):first-child:not(:only-child).q-btn--active,
+  > .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense):last-child:not(:only-child):active,
+  > .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense):last-child:not(:only-child).q-btn--active {
+    padding-left: $md3-button-group-widen-edge;
+    padding-right: $md3-button-group-widen-edge;
+  }
+
+  // Adjacent non-round: shrink both sides (-0.14em)
+  > .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense):has(+ .q-btn:active),
+  > .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense):has(+ .q-btn.q-btn--active),
+  > .q-btn:active + .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense),
+  > .q-btn.q-btn--active + .q-btn.q-btn--actionable:not(.q-btn--round):not(.q-btn--dense) {
+    padding-left: $md3-button-group-shrink;
+    padding-right: $md3-button-group-shrink;
+  }
+
+  // --- Round buttons (base padding 0.571em) — same deltas, different targets ---
+  // Dense buttons excluded.
+
+  // Middle round pressed: +0.29em per side
+  > .q-btn--round.q-btn--actionable:not(.q-btn--dense):not(:first-child):not(:last-child):active,
+  > .q-btn--round.q-btn--actionable:not(.q-btn--dense):not(:first-child):not(:last-child).q-btn--active {
+    padding-left: $md3-button-group-round-widen-middle;
+    padding-right: $md3-button-group-round-widen-middle;
+  }
+
+  // Edge round pressed: +0.15em per side
+  > .q-btn--round.q-btn--actionable:not(.q-btn--dense):first-child:not(:only-child):active,
+  > .q-btn--round.q-btn--actionable:not(.q-btn--dense):first-child:not(:only-child).q-btn--active,
+  > .q-btn--round.q-btn--actionable:not(.q-btn--dense):last-child:not(:only-child):active,
+  > .q-btn--round.q-btn--actionable:not(.q-btn--dense):last-child:not(:only-child).q-btn--active {
+    padding-left: $md3-button-group-round-widen-edge;
+    padding-right: $md3-button-group-round-widen-edge;
+  }
+
+  // Adjacent round: shrink -0.14em per side
+  > .q-btn--round.q-btn--actionable:not(.q-btn--dense):has(+ .q-btn:active),
+  > .q-btn--round.q-btn--actionable:not(.q-btn--dense):has(+ .q-btn.q-btn--active),
+  > .q-btn:active + .q-btn--round.q-btn--actionable:not(.q-btn--dense),
+  > .q-btn.q-btn--active + .q-btn--round.q-btn--actionable:not(.q-btn--dense) {
+    padding-left: $md3-button-group-round-shrink;
+    padding-right: $md3-button-group-round-shrink;
+  }
+}
+
+// =============================================================================
+// 3. SHARED: SUPPRESS QUASAR'S ORIGINAL GROUP STYLING
+// =============================================================================
+
+// Quasar's --rounded group variant is no longer needed (pill is the default)
+.q-btn-group--rounded {
+  border-radius: 0; // reset; individual buttons have their own radii
+}
+
+// Quasar's --stretch originally sets border-radius: 0 and align-self: stretch
+// We keep align-self but override border-radius
+.q-btn-group--stretch {
+  border-radius: 0;
+}
+
+// Quasar's --square variant: in MD3E all groups use the connected or standard shape
+.q-btn-group--square {
+  border-radius: 0;
+}
+
+// =============================================================================
+// 4. GLOSSY GROUP → TONAL (matches QBtn.scss tonal remap)
+// =============================================================================
+
+// When glossy is on the group, remap to MD3E tonal. Individual button color
+// props determine which container pair is used (handled by QBtn.scss rules).
+// Group-level: remove sheen and set default tonal for buttons without explicit color.
+.q-btn-group--glossy {
+  > .q-btn-item {
+    background-image: none !important;
+  }
+  > .q-btn-item:not([class*="bg-"]) {
+    background-color: var(--md3-secondary-container) !important;
+    color: var(--md3-on-secondary-container) !important;
+  }
+}
+
+// =============================================================================
+// 5. OUTLINE GROUP: fix border overlap with gap
+// =============================================================================
+
+// With gaps between buttons, each outlined button should keep its own borders.
+// Quasar's outline group removes inner borders (border-left/right: 0) — undo that.
+.q-btn-group--outline {
+  > .q-btn-item + .q-btn-item:before {
+    border-left: 1px solid var(--md3-outline-variant) !important;
+  }
+  > .q-btn-item:not(:last-child):before {
+    border-right: 1px solid var(--md3-outline-variant) !important;
+  }
+}
+
+// =============================================================================
+// 6. SELECTED STATE IN GROUPS
+// =============================================================================
+
+// Connected groups: selected buttons morph to PILL shape (fully round).
+// At rest, connected buttons have pill outer / 8dp inner corners.
+// When selected, all corners go pill — the selected button "pops out" visually.
+.q-btn-group:not(.q-btn-group--stretch):not(.q-btn-toggle) > .q-btn.q-btn--selected {
+  border-radius: $md3-button-pill-radius !important; // pill
+}
+
+// Standard (stretch) groups: selected buttons swap shape.
+// Pill buttons → square, square buttons → pill (same as standalone toggles).
+// Excludes QBtnToggle (segmented buttons handle their own shapes).
+.q-btn-group--stretch:not(.q-btn-toggle) > .q-btn.q-btn--selected:not(.q-btn--square) {
+  border-radius: $md3-corner-medium !important; // pill → 12dp square
+}
+.q-btn-group--stretch:not(.q-btn-toggle) > .q-btn.q-btn--selected.q-btn--square {
+  border-radius: $md3-button-pill-radius !important; // square → pill
+}
+
+// Press morph for selected buttons in standard groups.
+// Must come AFTER selected shape rules so !important + source order wins.
+.q-btn-group--stretch:not(.q-btn-toggle) > .q-btn.q-btn--selected.q-btn--actionable:not(.no-morph):active,
+.q-btn-group--stretch:not(.q-btn-toggle) > .q-btn.q-btn--selected.q-btn--actionable:not(.no-morph).q-btn--active {
+  border-radius: $md3-button-pressed-radius !important;
+}

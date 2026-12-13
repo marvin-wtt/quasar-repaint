@@ -1,0 +1,78 @@
+{
+  "name": "@anoyomoose/q2-fresh-paint-md3e",
+  "version": "0.1.13",
+  "description": "MD3 Expressive theme for Quasar Framework",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./boot": {
+      "import": "./dist/theme/boot.js",
+      "require": "./dist/theme/boot.cjs"
+    },
+    "./components/Md3eBtn": {
+      "types": "./dist/components/Md3eBtn.d.ts",
+      "import": "./dist/components/Md3eBtn.js",
+      "require": "./dist/components/Md3eBtn.cjs"
+    },
+    "./components/Md3eBtnGroup": {
+      "types": "./dist/components/Md3eBtnGroup.d.ts",
+      "import": "./dist/components/Md3eBtnGroup.js",
+      "require": "./dist/components/Md3eBtnGroup.cjs"
+    },
+    "./components/Md3eFab": {
+      "types": "./dist/components/Md3eFab.d.ts",
+      "import": "./dist/components/Md3eFab.js",
+      "require": "./dist/components/Md3eFab.cjs"
+    },
+    "./components/Md3eFabAction": {
+      "types": "./dist/components/Md3eFabAction.d.ts",
+      "import": "./dist/components/Md3eFabAction.js",
+      "require": "./dist/components/Md3eFabAction.cjs"
+    },
+    "./components/Md3eToolbar": {
+      "types": "./dist/components/Md3eToolbar.d.ts",
+      "import": "./dist/components/Md3eToolbar.js",
+      "require": "./dist/components/Md3eToolbar.cjs"
+    },
+    "./components/Md3eSlider": {
+      "types": "./dist/components/Md3eSlider.d.ts",
+      "import": "./dist/components/Md3eSlider.js",
+      "require": "./dist/components/Md3eSlider.cjs"
+    },
+    "./palette": {
+      "types": "./dist/palette.d.ts",
+      "import": "./dist/palette.js",
+      "require": "./dist/palette.cjs"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup && cp -r src/theme dist/",
+    "dev": "tsup --watch"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "@anoyomoose/q2-fresh-paint-core": "^0.1.7",
+    "quasar": "^2.0.0",
+    "vue": "^3.0.0"
+  },
+  "devDependencies": {
+    "@anoyomoose/q2-fresh-paint-core": "link:../q2-fresh-paint-core",
+    "@material/material-color-utilities": "link:vendor/material-color-utilities/typescript",
+    "ok-material-colors": "link:../ok-material-colors",
+    "@types/node": "^22.0.0",
+    "quasar": "^2.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vite": "^6.0.0",
+    "vue": "^3.5.30"
+  }
+}

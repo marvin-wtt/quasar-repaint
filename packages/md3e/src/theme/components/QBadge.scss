@@ -1,0 +1,82 @@
+// MD3 Expressive QBadge Overrides
+// Appended after Quasar's QBadge.sass — source order wins.
+//
+// MD3E badges are notification indicators:
+//   Large (with number): 16dp height, pill shape, error bg, on-error text
+//   Small (dot): 6dp circle, error bg, no text
+//
+// Quasar's QBadge is general-purpose; we style the default to match MD3E large badge.
+
+// === Default Badge: error color, pill shape ===
+.q-badge {
+  background-color: var(--md3-error);
+  color: var(--md3-on-error);
+  border-radius: $md3-corner-full; // pill shape
+
+  // === Sizing ===
+  min-height: $md3-badge-height;
+  min-width: $md3-badge-height; // circle for single digit
+  padding: $md3-badge-padding; // MD3E: 4dp horizontal padding
+  text-align: center;
+
+  // === Typography: Label Small ===
+  // 11px, weight 500, line-height 16px, tracking 0.1pt
+  font-size: $md3-badge-font-size;
+  font-weight: 500;
+  line-height: 1em; // 16px, changed from rem
+  letter-spacing: 0.00909em; // 0.1pt / 11sp
+
+  // === Numeric stability ===
+  font-variant-numeric: tabular-nums;
+
+  // === Vertical text centering ===
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// === Small Badge (dot variant) ===
+// Empty badge or explicit dot class renders as 6x6dp circle
+.q-badge:empty,
+.q-badge--dot {
+  width: $md3-badge-dot-size;
+  height: $md3-badge-dot-size;
+  min-height: $md3-badge-dot-size;
+  min-width: $md3-badge-dot-size;
+  padding: 0;
+  border-radius: calc(#{$md3-badge-dot-size} / 2); // circle
+}
+
+// === Outline Badge ===
+// Error-colored border and text, transparent bg
+.q-badge--outline {
+  background-color: transparent;
+  color: var(--md3-error);
+  border-color: var(--md3-error);
+}
+
+// === Rounded Badge ===
+// Already pill-shaped by default; ensure --rounded stays pill
+.q-badge--rounded {
+  border-radius: $md3-corner-full;
+}
+
+// === Transparent Badge ===
+// MD3E has no transparent variant; keep Quasar's behavior
+// but adjust opacity for MD3E consistency
+.q-badge--transparent {
+  opacity: 0.7;
+}
+
+// === Utility ===
+.q-badge--center {
+  left: 100%;
+  right: unset;
+  transform: translateX(-50%);
+}
+
+.q-badge--right {
+  left: 100%;
+  right: unset;
+  transform: translateX(-12px);
+}

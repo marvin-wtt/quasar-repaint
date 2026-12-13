@@ -1,0 +1,63 @@
+// MD3 Expressive QRadio Overrides
+// Appended after Quasar's QRadio.sass — source order wins.
+//
+// MD3E radio: 20dp icon, on-surface-variant unselected ring,
+// primary selected (both rings). State layers: 8% hover, 10% focus/pressed.
+// Disabled: color-based, not opacity.
+
+// === Unselected Color ===
+.q-radio__inner {
+  color: var(--md3-on-surface-variant); // replaces stock rgba(0,0,0,.54)
+}
+
+// === Selected Color ===
+.q-radio__inner--truthy {
+  color: var(--md3-primary); // replaces stock var(--q-primary)
+}
+
+// === Transition ===
+.q-radio__check {
+  transition: transform $md3-spring-effects-default-duration $md3-easing-emphasized;
+}
+
+// === State Layers ===
+// Hover: 8% (currentColor auto-adapts per selection state)
+body.desktop .q-radio:not(.disabled) .q-radio__inner:before {
+  opacity: $md3-state-hover-opacity;
+  transition: transform $md3-spring-effects-default-duration $md3-easing-emphasized;
+}
+
+// Focus: 10% (MD3E spec, was 12% in MD3)
+body.desktop .q-radio:not(.disabled) .q-focusable:focus > .q-radio__inner:before {
+  opacity: 0.10;
+}
+
+// Hover on unselected: icon color shifts to on-surface
+body.desktop .q-radio:not(.disabled):hover .q-radio__inner:not(.q-radio__inner--truthy) {
+  color: var(--md3-on-surface);
+}
+
+// === Disabled ===
+// Remove global opacity, use per-element colors
+.q-radio.disabled {
+  opacity: 1 !important;
+}
+
+// Disabled color: on-surface at 38% (both selected and unselected)
+.q-radio.disabled .q-radio__inner {
+  color: rgba(var(--md3-on-surface-rgb), $md3-disabled-content-opacity);
+}
+
+.q-radio.disabled .q-radio__inner--truthy {
+  color: rgba(var(--md3-on-surface-rgb), $md3-disabled-content-opacity);
+}
+
+// === Dark Mode ===
+// QRadio doesn't add .q-dark, so our token injection doesn't reach it.
+.q-radio--dark .q-radio__inner {
+  color: var(--md3-on-surface-variant);
+
+  &:before {
+    opacity: $md3-state-hover-opacity !important;
+  }
+}

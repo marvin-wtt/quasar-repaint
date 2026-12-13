@@ -1,0 +1,372 @@
+// MD3 Expressive Theme Variables
+// Maps auto-generated MD3 palette tokens to Quasar's Sass variable system.
+// All values use !default so user overrides always win.
+//
+// The $md3-* variables are defined in the auto-generated file (.quasar/theme.md3e.scss)
+// which is injected before this file.
+
+// === Brand Colors ===
+// Map MD3 scheme colors to Quasar's brand colors.
+// These use var() references so they resolve at runtime, enabling palette switching.
+// Quasar only uses these to set --q-* CSS custom properties (#{$primary} → --q-primary).
+$primary: var(--md3-primary) !default;
+$secondary: var(--md3-secondary) !default;
+$accent: var(--md3-tertiary) !default;
+$negative: var(--md3-error) !default;
+$positive: var(--md3-positive) !default;
+$info: var(--md3-info) !default;
+$warning: var(--md3-warning) !default;
+$dark-page: var(--md3-background) !default;
+$dark: var(--md3-surface-container) !default;
+
+// === Quasar Variable Overrides (runtime-safe) ===
+// These map Quasar's component variables to CSS custom properties so they
+// respond to runtime palette changes. All use var() — no Sass color functions.
+$separator-color: var(--md3-outline-variant) !default;
+$separator-dark-color: var(--md3-outline-variant) !default;
+$input-text-color: var(--md3-on-surface) !default;
+$input-label-color: var(--md3-on-surface-variant) !default;
+$tooltip-background: var(--md3-inverse-surface) !default;
+$tooltip-color: var(--md3-inverse-on-surface) !default;
+$menu-background: var(--md3-surface-container) !default;
+
+// === Quasar Dark Shadow Overrides (runtime-safe) ===
+// Quasar's dark shadow system uses rgba($dark-shadow-color, opacity) which requires
+// a Sass color value. We can't convert $dark-shadow-color to var() because Sass
+// would choke on rgba(var(...), opacity). Instead we override all downstream shadow
+// variables directly with the CSS-compatible rgba(var(), opacity) pattern.
+// Same shadow offsets as Quasar's originals, just with --md3-shadow-rgb as the color.
+$_ds-u: rgba(var(--md3-shadow-rgb), 0.20);  // umbra
+$_ds-p: rgba(var(--md3-shadow-rgb), 0.14);  // penumbra
+$_ds-a: rgba(var(--md3-shadow-rgb), 0.12);  // ambient
+
+$inset-dark-shadow: 0 7px 9px -7px rgba(var(--md3-shadow-rgb), 0.70) inset !default;
+$inset-dark-shadow-down: 0 -7px 9px -7px rgba(var(--md3-shadow-rgb), 0.70) inset !default;
+
+$dark-shadow-0:  0 0 0 $_ds-u, 0 0 0 $_ds-p, 0 0 0 $_ds-a !default;
+$dark-shadow-1:  0 1px 3px $_ds-u, 0 1px 1px $_ds-p, 0 2px 1px -1px $_ds-a !default;
+$dark-shadow-2:  0 1px 5px $_ds-u, 0 2px 2px $_ds-p, 0 3px 1px -2px $_ds-a !default;
+$dark-shadow-3:  0 1px 8px $_ds-u, 0 3px 4px $_ds-p, 0 3px 3px -2px $_ds-a !default;
+$dark-shadow-4:  0 2px 4px -1px $_ds-u, 0 4px 5px $_ds-p, 0 1px 10px $_ds-a !default;
+$dark-shadow-5:  0 3px 5px -1px $_ds-u, 0 5px 8px $_ds-p, 0 1px 14px $_ds-a !default;
+$dark-shadow-6:  0 3px 5px -1px $_ds-u, 0 6px 10px $_ds-p, 0 1px 18px $_ds-a !default;
+$dark-shadow-7:  0 4px 5px -2px $_ds-u, 0 7px 10px 1px $_ds-p, 0 2px 16px 1px $_ds-a !default;
+$dark-shadow-8:  0 5px 5px -3px $_ds-u, 0 8px 10px 1px $_ds-p, 0 3px 14px 2px $_ds-a !default;
+$dark-shadow-9:  0 5px 6px -3px $_ds-u, 0 9px 12px 1px $_ds-p, 0 3px 16px 2px $_ds-a !default;
+$dark-shadow-10: 0 6px 6px -3px $_ds-u, 0 10px 14px 1px $_ds-p, 0 4px 18px 3px $_ds-a !default;
+$dark-shadow-11: 0 6px 7px -4px $_ds-u, 0 11px 15px 1px $_ds-p, 0 4px 20px 3px $_ds-a !default;
+$dark-shadow-12: 0 7px 8px -4px $_ds-u, 0 12px 17px 2px $_ds-p, 0 5px 22px 4px $_ds-a !default;
+$dark-shadow-13: 0 7px 8px -4px $_ds-u, 0 13px 19px 2px $_ds-p, 0 5px 24px 4px $_ds-a !default;
+$dark-shadow-14: 0 7px 9px -4px $_ds-u, 0 14px 21px 2px $_ds-p, 0 5px 26px 4px $_ds-a !default;
+$dark-shadow-15: 0 8px 9px -5px $_ds-u, 0 15px 22px 2px $_ds-p, 0 6px 28px 5px $_ds-a !default;
+$dark-shadow-16: 0 8px 10px -5px $_ds-u, 0 16px 24px 2px $_ds-p, 0 6px 30px 5px $_ds-a !default;
+$dark-shadow-17: 0 8px 11px -5px $_ds-u, 0 17px 26px 2px $_ds-p, 0 6px 32px 5px $_ds-a !default;
+$dark-shadow-18: 0 9px 11px -5px $_ds-u, 0 18px 28px 2px $_ds-p, 0 7px 34px 6px $_ds-a !default;
+$dark-shadow-19: 0 9px 12px -6px $_ds-u, 0 19px 29px 2px $_ds-p, 0 7px 36px 6px $_ds-a !default;
+$dark-shadow-20: 0 10px 13px -6px $_ds-u, 0 20px 31px 3px $_ds-p, 0 8px 38px 7px $_ds-a !default;
+$dark-shadow-21: 0 10px 13px -6px $_ds-u, 0 21px 33px 3px $_ds-p, 0 8px 40px 7px $_ds-a !default;
+$dark-shadow-22: 0 10px 14px -6px $_ds-u, 0 22px 35px 3px $_ds-p, 0 8px 42px 7px $_ds-a !default;
+$dark-shadow-23: 0 11px 14px -7px $_ds-u, 0 23px 36px 3px $_ds-p, 0 9px 44px 8px $_ds-a !default;
+$dark-shadow-24: 0 11px 15px -7px $_ds-u, 0 24px 38px 3px $_ds-p, 0 9px 46px 8px $_ds-a !default;
+
+$dark-shadow-up-0:  0 0 0 $_ds-u, 0 0 0 $_ds-p, 0 0 0 $_ds-a !default;
+$dark-shadow-up-1:  0 -1px 3px $_ds-u, 0 -1px 1px $_ds-p, 0 -2px 1px -1px $_ds-a !default;
+$dark-shadow-up-2:  0 -1px 5px $_ds-u, 0 -2px 2px $_ds-p, 0 -3px 1px -2px $_ds-a !default;
+$dark-shadow-up-3:  0 -1px 8px $_ds-u, 0 -3px 4px $_ds-p, 0 -3px 3px -2px $_ds-a !default;
+$dark-shadow-up-4:  0 -2px 4px -1px $_ds-u, 0 -4px 5px $_ds-p, 0 -1px 10px $_ds-a !default;
+$dark-shadow-up-5:  0 -3px 5px -1px $_ds-u, 0 -5px 8px $_ds-p, 0 -1px 14px $_ds-a !default;
+$dark-shadow-up-6:  0 -3px 5px -1px $_ds-u, 0 -6px 10px $_ds-p, 0 -1px 18px $_ds-a !default;
+$dark-shadow-up-7:  0 -4px 5px -2px $_ds-u, 0 -7px 10px 1px $_ds-p, 0 -2px 16px 1px $_ds-a !default;
+$dark-shadow-up-8:  0 -5px 5px -3px $_ds-u, 0 -8px 10px 1px $_ds-p, 0 -3px 14px 2px $_ds-a !default;
+$dark-shadow-up-9:  0 -5px 6px -3px $_ds-u, 0 -9px 12px 1px $_ds-p, 0 -3px 16px 2px $_ds-a !default;
+$dark-shadow-up-10: 0 -6px 6px -3px $_ds-u, 0 -10px 14px 1px $_ds-p, 0 -4px 18px 3px $_ds-a !default;
+$dark-shadow-up-11: 0 -6px 7px -4px $_ds-u, 0 -11px 15px 1px $_ds-p, 0 -4px 20px 3px $_ds-a !default;
+$dark-shadow-up-12: 0 -7px 8px -4px $_ds-u, 0 -12px 17px 2px $_ds-p, 0 -5px 22px 4px $_ds-a !default;
+$dark-shadow-up-13: 0 -7px 8px -4px $_ds-u, 0 -13px 19px 2px $_ds-p, 0 -5px 24px 4px $_ds-a !default;
+$dark-shadow-up-14: 0 -7px 9px -4px $_ds-u, 0 -14px 21px 2px $_ds-p, 0 -5px 26px 4px $_ds-a !default;
+$dark-shadow-up-15: 0 -8px 9px -5px $_ds-u, 0 -15px 22px 2px $_ds-p, 0 -6px 28px 5px $_ds-a !default;
+$dark-shadow-up-16: 0 -8px 10px -5px $_ds-u, 0 -16px 24px 2px $_ds-p, 0 -6px 30px 5px $_ds-a !default;
+$dark-shadow-up-17: 0 -8px 11px -5px $_ds-u, 0 -17px 26px 2px $_ds-p, 0 -6px 32px 5px $_ds-a !default;
+$dark-shadow-up-18: 0 -9px 11px -5px $_ds-u, 0 -18px 28px 2px $_ds-p, 0 -7px 34px 6px $_ds-a !default;
+$dark-shadow-up-19: 0 -9px 12px -6px $_ds-u, 0 -19px 29px 2px $_ds-p, 0 -7px 36px 6px $_ds-a !default;
+$dark-shadow-up-20: 0 -10px 13px -6px $_ds-u, 0 -20px 31px 3px $_ds-p, 0 -8px 38px 7px $_ds-a !default;
+$dark-shadow-up-21: 0 -10px 13px -6px $_ds-u, 0 -21px 33px 3px $_ds-p, 0 -8px 40px 7px $_ds-a !default;
+$dark-shadow-up-22: 0 -10px 14px -6px $_ds-u, 0 -22px 35px 3px $_ds-p, 0 -8px 42px 7px $_ds-a !default;
+$dark-shadow-up-23: 0 -11px 14px -7px $_ds-u, 0 -23px 36px 3px $_ds-p, 0 -9px 44px 8px $_ds-a !default;
+$dark-shadow-up-24: 0 -11px 15px -7px $_ds-u, 0 -24px 38px 3px $_ds-p, 0 -9px 46px 8px $_ds-a !default;
+
+// Special component dark shadows
+$layout-shadow-dark: 0 0 10px 2px rgba(var(--md3-shadow-rgb), 0.20), 0 0px 10px rgba(var(--md3-shadow-rgb), 0.24) !default;
+$menu-box-shadow-dark: $dark-shadow-2 !default;
+$table-box-shadow-dark: $dark-shadow-2 !default;
+
+// === Shape Tokens ===
+// MD3E shape scale (corner radii) — 10-level scale
+$md3-corner-none: 0px !default;
+$md3-corner-extra-small: 4px !default;
+$md3-corner-small: 8px !default;
+$md3-corner-medium: 12px !default;
+$md3-corner-large: 16px !default;
+$md3-corner-large-increased: 20px !default;       // NEW in MD3E
+$md3-corner-extra-large: 28px !default;
+$md3-corner-extra-large-increased: 32px !default;  // NEW in MD3E
+$md3-corner-extra-extra-large: 48px !default;      // NEW in MD3E
+$md3-corner-full: 9999px !default;
+
+// Map MD3 shape tokens to Quasar variables
+$generic-border-radius: $md3-corner-medium !default;
+$button-border-radius: $md3-corner-full !default;
+$button-rounded-border-radius: $md3-corner-full !default;
+$button-push-border-radius: $md3-corner-large !default;
+
+// === Button Variables ===
+$button-shadow: none !default;
+$button-shadow-active: none !default;
+$button-padding: 0.429em 1.143em !default;  // MD3E: 6dp vertical, 16dp horizontal (em-based for size scaling)
+
+// === Motion Tokens ===
+// Legacy easing curves (CSS fallbacks for spring physics)
+$md3-easing-emphasized: cubic-bezier(0.2, 0, 0, 1) !default;
+$md3-easing-emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1) !default;
+$md3-easing-emphasized-accel: cubic-bezier(0.3, 0, 0.8, 0.15) !default;
+$md3-easing-standard: cubic-bezier(0.2, 0, 0, 1) !default;
+$md3-easing-standard-decel: cubic-bezier(0, 0, 0, 1) !default;
+$md3-easing-standard-accel: cubic-bezier(0.3, 0, 1, 1) !default;
+
+// MD3E Spring-based motion — CSS cubic-bezier approximations
+// Expressive spatial (bouncy, overshoot — Y values > 1)
+$md3-spring-expressive-spatial-fast: cubic-bezier(0.42, 1.67, 0.21, 0.90) !default;
+$md3-spring-expressive-spatial-default: cubic-bezier(0.38, 1.21, 0.22, 1.00) !default;
+$md3-spring-expressive-spatial-slow: cubic-bezier(0.39, 1.29, 0.35, 0.98) !default;
+// Expressive effects (smooth, no overshoot)
+$md3-spring-expressive-effects-fast: cubic-bezier(0.31, 0.94, 0.34, 1.00) !default;
+$md3-spring-expressive-effects-default: cubic-bezier(0.34, 0.80, 0.34, 1.00) !default;
+$md3-spring-expressive-effects-slow: cubic-bezier(0.34, 0.88, 0.34, 1.00) !default;
+// Spring durations paired with curves above
+$md3-spring-spatial-fast-duration: 350ms !default;
+$md3-spring-spatial-default-duration: 500ms !default;
+$md3-spring-spatial-slow-duration: 650ms !default;
+$md3-spring-effects-fast-duration: 150ms !default;
+$md3-spring-effects-default-duration: 200ms !default;
+$md3-spring-effects-slow-duration: 300ms !default;
+
+// Shape morphing spring (per MD3E spec: damping 0.9, stiffness 1400)
+$md3-shape-morph-curve: cubic-bezier(0.42, 1.67, 0.21, 0.90) !default;
+$md3-shape-morph-duration: 350ms !default;
+
+// === Elevation Shadows ===
+// MD3E 6-level elevation scale. Platform-specific shadow values for web.
+// Level 0 = no shadow, levels 4-5 are interaction-only (hover, drag).
+// Shadow color comes from the MD3 shadow token via --md3-shadow-rgb CSS var.
+// Sass passes rgba(var(...)) through to CSS; the browser resolves at runtime.
+$md3-elevation-0: none !default;
+$md3-elevation-1: 0 1px 2px 0 rgba(var(--md3-shadow-rgb), 0.20), 0 1px 4px 1px rgba(var(--md3-shadow-rgb), 0.12) !default;
+$md3-elevation-2: 0 1px 2px 0 rgba(var(--md3-shadow-rgb), 0.24), 0 2px 5px 1px rgba(var(--md3-shadow-rgb), 0.15) !default;
+$md3-elevation-3: 0 1px 3px 0 rgba(var(--md3-shadow-rgb), 0.28), 0 2px 8px 2px rgba(var(--md3-shadow-rgb), 0.18) !default;
+$md3-elevation-4: 0 2px 3px 0 rgba(var(--md3-shadow-rgb), 0.31), 0 3px 10px 2px rgba(var(--md3-shadow-rgb), 0.21) !default;
+$md3-elevation-5: 0 2px 4px 0 rgba(var(--md3-shadow-rgb), 0.35), 0 4px 12px 3px rgba(var(--md3-shadow-rgb), 0.25) !default;
+
+// Quasar transition variable overrides
+$generic-hover-transition: .3s $md3-easing-emphasized !default;
+$button-transition: .3s $md3-easing-emphasized !default;
+$shadow-transition: box-shadow .28s $md3-easing-emphasized !default;
+$option-focus-transition: .2s $md3-easing-emphasized !default;
+
+// === Input/Field Variables ===
+$input-font-size: 16px !default;
+
+// === Tooltip Variables ===
+$tooltip-fontsize: 12px !default;
+$tooltip-border-radius: $md3-corner-extra-small !default;
+$tooltip-padding: 4px 8px !default;
+
+// === Menu Variables ===
+$menu-box-shadow: $md3-elevation-2 !default;
+
+// === Dialog Variables ===
+$dialog-title-font-size: 1.5rem !default;
+$dialog-title-line-height: 2rem !default;
+$dialog-title-letter-spacing: 0 !default;
+
+// === Toolbar Variables ===
+$toolbar-min-height: 64px !default;
+$toolbar-title-font-size: 22px !default;
+$toolbar-title-font-weight: 400 !default;
+$toolbar-title-letter-spacing: 0 !default;
+
+// === Table Variables ===
+$table-box-shadow: none !default;
+$table-hover-background: rgba(0, 0, 0, 0.08) !default;
+
+// === Typography Scale ===
+// MD3E 15-role type scale. Size, line-height, and letter-spacing are shared
+// between baseline and emphasized variants. Only weight differs.
+
+// Display
+$md3-type-display-large-size: 3.5625rem !default;
+$md3-type-display-large-line-height: 4rem !default;
+$md3-type-display-large-letter-spacing: 0 !default;
+$md3-type-display-large-weight: 400 !default;
+$md3-type-display-large-weight-emph: 500 !default;
+
+$md3-type-display-medium-size: 2.8125rem !default;
+$md3-type-display-medium-line-height: 3.25rem !default;
+$md3-type-display-medium-letter-spacing: 0 !default;
+$md3-type-display-medium-weight: 400 !default;
+$md3-type-display-medium-weight-emph: 500 !default;
+
+$md3-type-display-small-size: 2.25rem !default;
+$md3-type-display-small-line-height: 2.75rem !default;
+$md3-type-display-small-letter-spacing: 0 !default;
+$md3-type-display-small-weight: 400 !default;
+$md3-type-display-small-weight-emph: 500 !default;
+
+// Headline
+$md3-type-headline-large-size: 2rem !default;
+$md3-type-headline-large-line-height: 2.5rem !default;
+$md3-type-headline-large-letter-spacing: 0 !default;
+$md3-type-headline-large-weight: 400 !default;
+$md3-type-headline-large-weight-emph: 500 !default;
+
+$md3-type-headline-medium-size: 1.75rem !default;
+$md3-type-headline-medium-line-height: 2.25rem !default;
+$md3-type-headline-medium-letter-spacing: 0 !default;
+$md3-type-headline-medium-weight: 400 !default;
+$md3-type-headline-medium-weight-emph: 500 !default;
+
+$md3-type-headline-small-size: 1.5rem !default;
+$md3-type-headline-small-line-height: 2rem !default;
+$md3-type-headline-small-letter-spacing: 0 !default;
+$md3-type-headline-small-weight: 400 !default;
+$md3-type-headline-small-weight-emph: 500 !default;
+
+// Title
+$md3-type-title-large-size: 1.375rem !default;
+$md3-type-title-large-line-height: 1.75rem !default;
+$md3-type-title-large-letter-spacing: 0 !default;
+$md3-type-title-large-weight: 400 !default;
+$md3-type-title-large-weight-emph: 500 !default;
+
+$md3-type-title-medium-size: 1rem !default;
+$md3-type-title-medium-line-height: 1.5rem !default;
+$md3-type-title-medium-letter-spacing: 0 !default;
+$md3-type-title-medium-weight: 500 !default;
+$md3-type-title-medium-weight-emph: 700 !default;
+
+$md3-type-title-small-size: 0.875rem !default;
+$md3-type-title-small-line-height: 1.25rem !default;
+$md3-type-title-small-letter-spacing: 0 !default;
+$md3-type-title-small-weight: 500 !default;
+$md3-type-title-small-weight-emph: 700 !default;
+
+// Body
+$md3-type-body-large-size: 1rem !default;
+$md3-type-body-large-line-height: 1.5rem !default;
+$md3-type-body-large-letter-spacing: 0 !default;
+$md3-type-body-large-weight: 400 !default;
+$md3-type-body-large-weight-emph: 500 !default;
+
+$md3-type-body-medium-size: 0.875rem !default;
+$md3-type-body-medium-line-height: 1.25rem !default;
+$md3-type-body-medium-letter-spacing: 0 !default;
+$md3-type-body-medium-weight: 400 !default;
+$md3-type-body-medium-weight-emph: 500 !default;
+
+$md3-type-body-small-size: 0.75rem !default;
+$md3-type-body-small-line-height: 1rem !default;
+$md3-type-body-small-letter-spacing: 0.00833em !default;
+$md3-type-body-small-weight: 400 !default;
+$md3-type-body-small-weight-emph: 500 !default;
+
+// Label
+$md3-type-label-large-size: 0.875rem !default;
+$md3-type-label-large-line-height: 1.25rem !default;
+$md3-type-label-large-letter-spacing: 0 !default;
+$md3-type-label-large-weight: 500 !default;
+$md3-type-label-large-weight-emph: 700 !default;
+
+$md3-type-label-medium-size: 0.75rem !default;
+$md3-type-label-medium-line-height: 1rem !default;
+$md3-type-label-medium-letter-spacing: 0.00833em !default;
+$md3-type-label-medium-weight: 500 !default;
+$md3-type-label-medium-weight-emph: 700 !default;
+
+$md3-type-label-small-size: 0.6875rem !default;
+$md3-type-label-small-line-height: 1rem !default;
+$md3-type-label-small-letter-spacing: 0.00909em !default;
+$md3-type-label-small-weight: 500 !default;
+$md3-type-label-small-weight-emph: 700 !default;
+
+// === Typography Variables ===
+// MD3E type scale mapped to Quasar heading variables
+// h1-h6 = display-large through headline-small (all tracking 0 in MD3E)
+$h1: (size: $md3-type-display-large-size, line-height: $md3-type-display-large-line-height, letter-spacing: $md3-type-display-large-letter-spacing, weight: $md3-type-display-large-weight) !default;
+$h2: (size: $md3-type-display-medium-size, line-height: $md3-type-display-medium-line-height, letter-spacing: $md3-type-display-medium-letter-spacing, weight: $md3-type-display-medium-weight) !default;
+$h3: (size: $md3-type-display-small-size, line-height: $md3-type-display-small-line-height, letter-spacing: $md3-type-display-small-letter-spacing, weight: $md3-type-display-small-weight) !default;
+$h4: (size: $md3-type-headline-large-size, line-height: $md3-type-headline-large-line-height, letter-spacing: $md3-type-headline-large-letter-spacing, weight: $md3-type-headline-large-weight) !default;
+$h5: (size: $md3-type-headline-medium-size, line-height: $md3-type-headline-medium-line-height, letter-spacing: $md3-type-headline-medium-letter-spacing, weight: $md3-type-headline-medium-weight) !default;
+$h6: (size: $md3-type-headline-small-size, line-height: $md3-type-headline-small-line-height, letter-spacing: $md3-type-headline-small-letter-spacing, weight: $md3-type-headline-small-weight) !default;
+// subtitle = title-medium/small (tracking 0 in MD3E)
+$subtitle1: (size: $md3-type-title-medium-size, line-height: $md3-type-title-medium-line-height, letter-spacing: $md3-type-title-medium-letter-spacing, weight: $md3-type-title-medium-weight) !default;
+$subtitle2: (size: $md3-type-title-small-size, line-height: $md3-type-title-small-line-height, letter-spacing: $md3-type-title-small-letter-spacing, weight: $md3-type-title-small-weight) !default;
+// body = body-large/medium (tracking 0 in MD3E)
+$body1: (size: $md3-type-body-large-size, line-height: $md3-type-body-large-line-height, letter-spacing: $md3-type-body-large-letter-spacing, weight: $md3-type-body-large-weight) !default;
+$body2: (size: $md3-type-body-medium-size, line-height: $md3-type-body-medium-line-height, letter-spacing: $md3-type-body-medium-letter-spacing, weight: $md3-type-body-medium-weight) !default;
+// overline = label-small, caption = body-small
+$overline: (size: $md3-type-label-small-size, line-height: $md3-type-label-small-line-height, letter-spacing: $md3-type-label-small-letter-spacing, weight: $md3-type-label-small-weight) !default;
+$caption: (size: $md3-type-body-small-size, line-height: $md3-type-body-small-line-height, letter-spacing: $md3-type-body-small-letter-spacing, weight: $md3-type-body-small-weight) !default;
+
+// =============================================================================
+// INTERNAL VARIABLES
+// =============================================================================
+// Used by component overrides. Extracted here for consistency and overridability.
+// These are not part of the public API but can be overridden via user variable files.
+
+// === Component Base Font Sizes ===
+// These set the em reference point for component-internal sizing.
+$md3-fab-font-size: 20px !default;           // FAB = lg button size
+$md3-toggle-font-size: 40px !default;        // Toggle switch base sizing
+$md3-badge-font-size: 11px !default;         // Badge text
+$md3-slider-pin-font-size: 14px !default;    // Slider value indicator text
+
+// === Badge Sizing ===
+$md3-badge-height: 16px !default;
+$md3-badge-padding: 0 4px !default;
+$md3-badge-dot-size: 6px !default;
+
+// === Slider Pin Sizing ===
+$md3-slider-pin-height: 44px !default;
+$md3-slider-pin-padding: 0 16px !default;
+$md3-slider-pin-line-height: 20px !default;
+
+// === State Layer Opacities ===
+$md3-state-hover-opacity: 0.08 !default;
+$md3-state-focus-opacity: 0.12 !default;
+$md3-state-pressed-opacity: 0.12 !default;
+$md3-state-dragged-opacity: 0.16 !default;
+$md3-disabled-content-opacity: 0.38 !default;
+$md3-disabled-container-opacity: 0.12 !default;
+
+// === Scrim ===
+$md3-scrim-opacity: 0.32 !default;
+
+// === Button Sizing (em-based, scales with font-size/size prop) ===
+$md3-button-min-height: 2.857em !default;
+$md3-button-pill-radius: 1.5em !default;
+$md3-button-pressed-radius: 0.571em !default;
+$md3-button-round-padding: 0.571em !default;
+$md3-button-icon-size: 1.429em !default;        // 20px at 14px base (label buttons)
+$md3-button-icon-size-round: 1.715em !default;   // 24px at 14px base (icon-only buttons)
+$md3-button-icon-gap: 0.283em !default;           // relative to icon font-size
+$md3-button-icon-gap-dense: 0.212em !default;
+
+// === Button Group ===
+$md3-button-group-standard-gap: 8px !default;
+$md3-button-group-connected-gap: 2px !default;
+$md3-button-group-widen-middle: 1.43em !default;
+$md3-button-group-widen-edge: 1.29em !default;
+$md3-button-group-shrink: 1.0em !default;
+// Round button widening (same deltas applied to different base padding)
+$md3-button-group-round-widen-middle: 0.861em !default;
+$md3-button-group-round-widen-edge: 0.721em !default;
+$md3-button-group-round-shrink: 0.431em !default;
