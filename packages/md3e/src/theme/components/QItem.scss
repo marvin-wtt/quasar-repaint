@@ -96,6 +96,13 @@
   color: inherit;
 }
 
+// Dark mode: Quasar mutes side sections of .q-item--dark with a rule of the
+// same specificity, loaded later. Outrank it, or the active colour is lost.
+.q-item--dark.q-item--active .q-item__section--side:not(.q-item__section--avatar),
+.q-item--dark.q-router-link--active .q-item__section--side:not(.q-item__section--avatar) {
+  color: inherit;
+}
+
 // Caption and overline within active items
 .q-item--active .q-item__label--caption,
 .q-item--active .q-item__label--overline,
