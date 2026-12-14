@@ -107,7 +107,7 @@ export async function publishArchives(manifest, directory, {
   lookup = registryVersion,
   publish = pkg => execFileSync('npm', ['publish', path.join(directory, pkg.file), '--access', 'public',
     '--tag', pkg.tag, '--registry', registry, '--ignore-scripts'], { stdio: 'inherit' }),
-  pause = () => new Promise(resolve => setTimeout(resolve, 2000)),
+  pause = () => new Promise(resolve => setTimeout(resolve, 10_000)),
 } = {}) {
   const states = await preflight(manifest, lookup);
   for (const [index, pkg] of manifest.packages.entries()) {
@@ -117,9 +117,10 @@ export async function publishArchives(manifest, directory, {
     }
     let publishError;
     try { await publish(pkg); } catch (error) { publishError = error; }
-    // A client/network failure can occur after the registry accepted the archive.
+    // A client/network failure can occur after the registry accepted the archive, and npm may
+    // take a few minutes to serve a newly accepted version: wait up to about 5 minutes.
     let found;
-    for (let attempt = 0; attempt < 6; attempt++) {
+    for (let attempt = 0; attempt < 30; attempt++) {
       found = await lookup(pkg.name, pkg.version);
       if (found) break;
       await pause();
