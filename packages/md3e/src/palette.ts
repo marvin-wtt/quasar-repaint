@@ -1,5 +1,5 @@
 // Runtime palette API — browser-only entry point
-// Import from '@inscriva/q2-fresh-paint-md3e/palette'
+// Import from '@inscriva/quasar-repaint-md3e/palette'
 
 import {
   hexFromArgb,

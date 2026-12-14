@@ -15,8 +15,8 @@ Quasar Repaint is a standalone open-source library. Inscriva provides the organi
 
 | Package | Purpose | Documentation |
 | --- | --- | --- |
-| `@inscriva/q2-fresh-paint-core` | Build-time theme engine | [Core API and theme authoring](packages/core/README.md) |
-| `@inscriva/q2-fresh-paint-md3e` | MD3 Expressive theme and runtime components | [Setup and component guide](packages/md3e/README.md), [colors and palette API](packages/md3e/docs/colors.md) |
+| `@inscriva/quasar-repaint-core` | Build-time theme engine | [Core API and theme authoring](packages/core/README.md) |
+| `@inscriva/quasar-repaint-md3e` | MD3 Expressive theme and runtime components | [Setup and component guide](packages/md3e/README.md), [colors and palette API](packages/md3e/docs/colors.md) |
 
 ## Installation and setup
 
@@ -29,18 +29,18 @@ pnpm add /path/to/core.tgz /path/to/md3e.tgz
 For versions available from your registry, install both packages by name:
 
 ```sh
-pnpm add @inscriva/q2-fresh-paint-core @inscriva/q2-fresh-paint-md3e
+pnpm add @inscriva/quasar-repaint-core @inscriva/quasar-repaint-md3e
 ```
 
 Configure a Quasar CLI application using Vite in `quasar.config.js`:
 
 ```js
 import { defineConfig } from '#q-app'
-import { freshPaint } from '@inscriva/q2-fresh-paint-core'
-import { md3eTheme } from '@inscriva/q2-fresh-paint-md3e'
+import { freshPaint } from '@inscriva/quasar-repaint-core'
+import { md3eTheme } from '@inscriva/quasar-repaint-md3e'
 
 export default defineConfig(() => ({
-  boot: ['~@inscriva/q2-fresh-paint-md3e/boot'],
+  boot: ['~@inscriva/quasar-repaint-md3e/boot'],
   build: {
     vitePlugins: [
       freshPaint({ themes: [md3eTheme({ sourceColor: '#6750a4' })] }),

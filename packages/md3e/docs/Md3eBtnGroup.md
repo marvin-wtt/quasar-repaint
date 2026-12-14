@@ -7,8 +7,8 @@ Quasar's `QBtnGroup` has the opposite defaults — connected is default, and the
 Import wrappers locally in `<script setup>` (or register them globally). Examples below assume a shared `styles` array or `view` selection model:
 
 ```ts
-import { Md3eBtnGroup } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtnGroup'
-import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtnGroup } from '@inscriva/quasar-repaint-md3e/components/Md3eBtnGroup'
+import { Md3eBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 ```
 
 ## Why `stretch` Is Repurposed

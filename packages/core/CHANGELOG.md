@@ -1,6 +1,6 @@
-# @inscriva/q2-fresh-paint-core
+# @inscriva/quasar-repaint-core
 
-## 0.1.0-alpha.0
+## 0.1.0
 
 - Begin independent maintenance of Anoyomoose's Fresh Paint Core, preserving its upstream history and attribution.
 - Retain upstream app-root discovery, explicit `appDir` and Windows path fixes.

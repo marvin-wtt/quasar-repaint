@@ -16,7 +16,7 @@ QBtn props and attributes pass through except for color and variant resolution d
 Import the wrapper locally in `<script setup>` (or register it globally):
 
 ```ts
-import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 ```
 
 Elevated, tonal, and toggle styling supports the primary, secondary, tertiary, and error families, plus harmonized positive, info, and warning roles. Arbitrary Quasar colors are not fully supported by those variants.
@@ -76,7 +76,7 @@ Bind a boolean `v-model`. The button toggles between `true` and `false` on each 
 ```vue
 <script setup>
 import { ref } from 'vue'
-import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 const isActive = ref(false)
 </script>
 
@@ -92,7 +92,7 @@ Bind a shared primitive `v-model` and give each button a distinct `value` prop. 
 ```vue
 <script setup>
 import { ref } from 'vue'
-import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 // null = toggle mode with nothing selected; undefined would disable toggle entirely
 const alignment = ref(null)
 </script>
@@ -111,7 +111,7 @@ Bind an array `v-model` and give each button a distinct `value` prop. Clicking a
 ```vue
 <script setup>
 import { ref } from 'vue'
-import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 const styles = ref([])
 </script>
 
@@ -210,7 +210,7 @@ Use `selectedIcon` to swap the button's icon when it enters the selected state. 
 ```vue
 <script setup>
 import { ref } from 'vue'
-import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 const bookmarked = ref(false)
 </script>
 

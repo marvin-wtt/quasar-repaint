@@ -3,8 +3,8 @@
 Import wrappers locally in `<script setup>` (or register them globally). Examples with `v-model` assume corresponding boolean refs:
 
 ```ts
-import { Md3eToolbar } from '@inscriva/q2-fresh-paint-md3e/components/Md3eToolbar'
-import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eToolbar } from '@inscriva/quasar-repaint-md3e/components/Md3eToolbar'
+import { Md3eBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 ```
 
 A wrapper around Quasar's `QToolbar` that provides MD3 Expressive variant shortcuts for docked and floating toolbars.

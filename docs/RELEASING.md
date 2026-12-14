@@ -1,6 +1,6 @@
 # Releasing
 
-The public packages are `@inscriva/q2-fresh-paint-core` and `@inscriva/q2-fresh-paint-md3e`. The root, playground, and Material build adapter are private. Public packages are versioned independently using Changesets.
+The public packages are `@inscriva/quasar-repaint-core` and `@inscriva/quasar-repaint-md3e`. The root, playground, and Material build adapter are private. Public packages are versioned independently using Changesets.
 
 ## Versions
 

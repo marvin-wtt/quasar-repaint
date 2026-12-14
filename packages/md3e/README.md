@@ -1,4 +1,4 @@
-# @inscriva/q2-fresh-paint-md3e
+# @inscriva/quasar-repaint-md3e
 
 Originally created by **[Anoyomoose](https://github.com/anoyomoose)** as **[Fresh Paint MD3E](https://github.com/anoyomoose/q2-fresh-paint-md3e)**, with Anoyomoose's **[ok-material-colors](https://github.com/anoyomoose/ok-material-colors)** providing the alternative OkLAB backend. Quasar Repaint continues maintenance, bug fixes, and releases independently during a period of inactive upstream maintenance. It is not an official or authorized successor. We welcome collaboration, improvements upstream, and discussion of transitioning maintenance back if active maintenance resumes.
 
@@ -9,7 +9,7 @@ A Material Design 3 Expressive theme for Quasar 2, using the [Quasar Repaint cor
 When the desired versions are available from your registry:
 
 ```sh
-pnpm add @inscriva/q2-fresh-paint-core @inscriva/q2-fresh-paint-md3e
+pnpm add @inscriva/quasar-repaint-core @inscriva/quasar-repaint-md3e
 ```
 
 For source builds and locally verified tarballs, see the [installation guide](https://github.com/marvin-wtt/quasar-repaint#installation-and-setup). The [compatibility matrix](https://github.com/marvin-wtt/quasar-repaint#compatibility) lists the tested stack; all Quasar 2/Vite versions are not assumed compatible.
@@ -18,11 +18,11 @@ In `quasar.config.js`:
 
 ```js
 import { defineConfig } from '#q-app'
-import { freshPaint } from '@inscriva/q2-fresh-paint-core'
-import { md3eTheme } from '@inscriva/q2-fresh-paint-md3e'
+import { freshPaint } from '@inscriva/quasar-repaint-core'
+import { md3eTheme } from '@inscriva/quasar-repaint-md3e'
 
 export default defineConfig(() => ({
-  boot: ['~@inscriva/q2-fresh-paint-md3e/boot'],
+  boot: ['~@inscriva/quasar-repaint-md3e/boot'],
   build: {
     vitePlugins: [
       freshPaint({ themes: [md3eTheme({ sourceColor: '#6750a4' })] }),
@@ -153,16 +153,16 @@ These are convenience wrappers and not required to be used.
 All `Md3e...` components have an `M...` alias for easier typing! The full name is always used in other examples. Both
 are shown in this section, though you would pick one to use.
 
-The import path is always `@inscriva/q2-fresh-paint-md3e/components/<fullname>`
+The import path is always `@inscriva/quasar-repaint-md3e/components/<fullname>`
 
 ```ts
-import { Md3eBtn, MBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn, MBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 ```
 
 Or register locally in a component:
 
 ```ts
-import { Md3eBtn, MBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn, MBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 
 export default {
   components: { Md3eBtn, MBtn },
@@ -172,7 +172,7 @@ export default {
 Register globally in your app entry point:
 
 ```ts
-import { Md3eBtn, MBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn'
+import { Md3eBtn, MBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn'
 
 app.component('Md3eBtn', Md3eBtn)
 app.component('MBtn', MBtn)
@@ -373,7 +373,7 @@ Secondary tabs should have `inline-label` and *wide* indicators:
 
 ## Boot File
 
-The boot file (`~@inscriva/q2-fresh-paint-md3e/boot`) must be registered in the `boot` array of `quasar.config.js`. It runs at app startup and does two things:
+The boot file (`~@inscriva/quasar-repaint-md3e/boot`) must be registered in the `boot` array of `quasar.config.js`. It runs at app startup and does two things:
 
 **1. Component prop defaults** -- patches the following Quasar components to match MD3E conventions:
 

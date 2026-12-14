@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue';
 import { useQuasar } from 'quasar';
-import { Md3eBtn } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtn';
-import { Md3eBtnGroup } from '@inscriva/q2-fresh-paint-md3e/components/Md3eBtnGroup';
-import { Md3eFab } from '@inscriva/q2-fresh-paint-md3e/components/Md3eFab';
-import { Md3eFabAction } from '@inscriva/q2-fresh-paint-md3e/components/Md3eFabAction';
-import { Md3eToolbar } from '@inscriva/q2-fresh-paint-md3e/components/Md3eToolbar';
-import { Md3eSlider } from '@inscriva/q2-fresh-paint-md3e/components/Md3eSlider';
-import { applyPalette, createPaletteScope, generatePaletteFromHex, resetPalette } from '@inscriva/q2-fresh-paint-md3e/palette';
+import { Md3eBtn } from '@inscriva/quasar-repaint-md3e/components/Md3eBtn';
+import { Md3eBtnGroup } from '@inscriva/quasar-repaint-md3e/components/Md3eBtnGroup';
+import { Md3eFab } from '@inscriva/quasar-repaint-md3e/components/Md3eFab';
+import { Md3eFabAction } from '@inscriva/quasar-repaint-md3e/components/Md3eFabAction';
+import { Md3eToolbar } from '@inscriva/quasar-repaint-md3e/components/Md3eToolbar';
+import { Md3eSlider } from '@inscriva/quasar-repaint-md3e/components/Md3eSlider';
+import { applyPalette, createPaletteScope, generatePaletteFromHex, resetPalette } from '@inscriva/quasar-repaint-md3e/palette';
 
 const $q = useQuasar();
 const date = ref('2026/12/13');

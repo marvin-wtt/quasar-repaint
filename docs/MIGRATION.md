@@ -4,8 +4,8 @@ Install matching Quasar Repaint core and MD3E versions together. If a registry r
 
 | Original import prefix | Quasar Repaint prefix |
 | --- | --- |
-| `@anoyomoose/q2-fresh-paint-core` | `@inscriva/q2-fresh-paint-core` |
-| `@anoyomoose/q2-fresh-paint-md3e` | `@inscriva/q2-fresh-paint-md3e` |
+| `@anoyomoose/q2-fresh-paint-core` | `@inscriva/quasar-repaint-core` |
+| `@anoyomoose/q2-fresh-paint-md3e` | `@inscriva/quasar-repaint-md3e` |
 
 Update root imports, the Quasar boot entry, `/palette`, and `/components/Md3e…` imports. Use `/theme/…` for Sass assets; legacy `/dist/theme/…` paths remain exported. Wrapper names and aliases remain available. See the [complete configuration](../README.md#installation-and-setup).
 

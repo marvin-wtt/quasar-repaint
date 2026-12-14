@@ -1,9 +1,9 @@
 import { defineConfig } from '#q-app';
-import { freshPaint } from '@inscriva/q2-fresh-paint-core';
-import { md3eTheme } from '@inscriva/q2-fresh-paint-md3e';
+import { freshPaint } from '@inscriva/quasar-repaint-core';
+import { md3eTheme } from '@inscriva/quasar-repaint-md3e';
 
 export default defineConfig(() => ({
-  boot: ['~@inscriva/q2-fresh-paint-md3e/boot'],
+  boot: ['~@inscriva/quasar-repaint-md3e/boot'],
   css: ['app.scss'],
   extras: ['material-icons'],
   build: {

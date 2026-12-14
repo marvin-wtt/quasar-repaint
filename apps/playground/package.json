@@ -11,8 +11,8 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@inscriva/q2-fresh-paint-core": "workspace:*",
-    "@inscriva/q2-fresh-paint-md3e": "workspace:*",
+    "@inscriva/quasar-repaint-core": "workspace:*",
+    "@inscriva/quasar-repaint-md3e": "workspace:*",
     "@quasar/extras": "2.1.0",
     "quasar": "2.35.3",
     "vue": "3.5.45",

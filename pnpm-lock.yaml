@@ -227,10 +227,10 @@ importers:
 
   apps/playground:
     dependencies:
-      '@inscriva/q2-fresh-paint-core':
+      '@inscriva/quasar-repaint-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@inscriva/q2-fresh-paint-md3e':
+      '@inscriva/quasar-repaint-md3e':
         specifier: workspace:*
         version: link:../../packages/md3e
       '@quasar/extras':
@@ -268,7 +268,7 @@ importers:
         specifier: ^3.5.45
         version: 3.5.45(typescript@5.9.3)
     devDependencies:
-      '@inscriva/q2-fresh-paint-core':
+      '@inscriva/quasar-repaint-core':
         specifier: workspace:*
         version: link:../core
       '@quasar-repaint/material-color-utilities':

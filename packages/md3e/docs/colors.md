@@ -304,7 +304,7 @@ import {
   getDefaultPalette,
   applyPalette,
   resetPalette,
-} from '@inscriva/q2-fresh-paint-md3e/palette'
+} from '@inscriva/quasar-repaint-md3e/palette'
 ```
 
 All palette functions work with the `PaletteTokens` type:
@@ -443,7 +443,7 @@ onBeforeUnmount(() => {
 `getDefaultPaletteConfig()` returns the build-time source color, scheme, and contrast level:
 
 ```ts
-import { getDefaultPaletteConfig } from '@inscriva/q2-fresh-paint-md3e/palette'
+import { getDefaultPaletteConfig } from '@inscriva/quasar-repaint-md3e/palette'
 
 const config = getDefaultPaletteConfig()
 // {
@@ -491,7 +491,7 @@ Each call replaces the style element content (constant memory). `resetPalette()`
 Apply a different palette to a specific container instead of the entire page. All components inside the container inherit the scoped tokens via CSS cascade. Dark mode switching works automatically.
 
 ```ts
-import { createPaletteScope, generatePaletteFromHex, detachAllScopes } from '@inscriva/q2-fresh-paint-md3e/palette'
+import { createPaletteScope, generatePaletteFromHex, detachAllScopes } from '@inscriva/quasar-repaint-md3e/palette'
 
 // Create a scope (generates a unique CSS class and <style> element)
 const scope = createPaletteScope()

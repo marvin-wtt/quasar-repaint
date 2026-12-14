@@ -1,6 +1,6 @@
-# @inscriva/q2-fresh-paint-md3e
+# @inscriva/quasar-repaint-md3e
 
-## 0.1.0-alpha.0
+## 0.1.0
 
 - Begin independent maintenance of Anoyomoose's MD3 Expressive theme, preserving its upstream history and attribution.
 - Retain the merged 328px date-picker sizing fix; fix prompt label clipping, dark active side colors, scrollable menu item heights, selected-option contrast, picker popup framing and plain notification contrast.
