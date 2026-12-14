@@ -179,7 +179,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       assert.equal(process.env.GITHUB_ACTIONS, 'true', 'Publication/finalization is only supported in GitHub Actions');
       assert.equal(process.env.GITHUB_REPOSITORY, repository);
       assert.equal(process.env.GITHUB_REF, 'refs/heads/main');
-      assert.equal(process.env.GITHUB_EVENT_NAME, 'workflow_dispatch');
+      assert(['workflow_dispatch', 'workflow_run'].includes(process.env.GITHUB_EVENT_NAME), 'Unexpected release trigger');
       assert.equal(process.env.GITHUB_WORKFLOW_REF, `${repository}/.github/workflows/release.yml@refs/heads/main`);
       if (command === 'publish') {
         assert(!process.env.NPM_TOKEN && !process.env.NODE_AUTH_TOKEN, 'Use OIDC, not an npm token');

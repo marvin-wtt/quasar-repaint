@@ -6,7 +6,7 @@ Public packages are **`@inscriva/quasar-repaint-core`** and **`@inscriva/quasar-
 
 For user-visible changes, run `corepack pnpm changeset` and select the affected packages. On `main`, `version.yml` uses Changesets' version-only action to open/update a release PR. `corepack pnpm version:packages` updates versions, changelogs, and the pnpm lockfile together. Review peer ranges and coordinated dependency releases before merging; core need not change for every theme release.
 
-Enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. No npm secret is needed. PRs made with `GITHUB_TOKEN` do not automatically trigger other workflows; manually run `ci.yml` on the release branch when reviewing it. Merging the PR triggers validation on `main`, which publication requires independently. The initial `0.1.0` manifests/changelogs are already versioned and need no extra bump.
+Enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. No npm secret is needed. PRs made with `GITHUB_TOKEN` do not automatically trigger other workflows; manually run `ci.yml` on the release branch when reviewing it. Merging the PR triggers validation on `main`; when it succeeds, the release workflow starts automatically and waits for approval of the `npm-release` environment (see [Automatic publication](#automatic-publication)). The initial `0.1.0` manifests/changelogs are already versioned and need no extra bump.
 
 ## Validated archives
 
@@ -35,7 +35,7 @@ Use the protected GitHub environment `npm-release`, restricted to `main`, with a
 
 In each package's **Publishing access**, select **Require two-factor authentication and disallow tokens**; remove obsolete automation tokens. npm currently requires a new trusted publisher to complete its first real publish within **two days**. Configure it immediately before a release that will publish a new version, or delete/recreate an expired configuration. A retry that only skips existing versions does not validate OIDC setup. Scope ownership/publish access and trust configuration must be completed by an authorized npm maintainer.
 
-Direct publishing is used with manual workflow triggering and environment approval. npm's optional stage-only mode adds a separate 2FA approval before packages go live, but would require changing the publication/finalization flow; do not disable direct publishing while using this workflow.
+Direct publishing is used with environment approval as the human gate. npm's optional stage-only mode adds a separate 2FA approval before packages go live, but would require changing the publication/finalization flow; do not disable direct publishing while using this workflow.
 
 ## First-publication bootstrap
 
@@ -64,9 +64,13 @@ Complete browser/2FA prompts; never put the interactive login credential in GitH
 
 Then run the manual workflow below with that original validation run. It verifies and skips both existing npm versions, creates their Git tags and GitHub Releases, and attaches the same archives. It performs no new npm publication in this bootstrap completion step. Configure trusted publishers when the next real version is ready, within npm's two-day window.
 
+## Automatic publication
+
+`release.yml` runs whenever `ci.yml` completes for a push to `main`. It proceeds only if that run succeeded, came from this repository, and its commit is still the head of `main` (a newer commit gets its own run). It verifies that run's archives exactly like a manual run. If the run's plan contains no version absent from npm, the workflow stops after verification, without an approval request. Otherwise the publication job waits for approval of the `npm-release` environment, then publishes and finalizes as below. Merging a release PR therefore needs only that approval.
+
 ## Manual publication and completion
 
-First run the read-only verification mode:
+Use manual dispatch for a read-only check or to release from a specific validation run of the current `main` commit. First run the read-only verification mode:
 
 ```powershell
 gh workflow run release.yml --repo marvin-wtt/quasar-repaint --ref main -f validation_run_id=$validationRun -f publish=false

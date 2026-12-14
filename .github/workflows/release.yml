@@ -1,6 +1,13 @@
 name: Publish npm release
 
 on:
+  # Automatic: after a successful validation of a push to main. Publication still waits for
+  # approval of the npm-release environment, and runs without unpublished versions stop after verify.
+  workflow_run:
+    workflows: [Validate packages]
+    types: [completed]
+    branches: [main]
+  # Manual: retries, or re-releasing from a specific validation run.
   workflow_dispatch:
     inputs:
       validation_run_id:
@@ -20,9 +27,19 @@ concurrency:
   group: npm-release
   cancel-in-progress: false
 
+env:
+  VALIDATION_RUN_ID: ${{ github.event.workflow_run.id || inputs.validation_run_id }}
+
 jobs:
   verify:
-    if: github.repository == 'marvin-wtt/quasar-repaint' && github.ref == 'refs/heads/main'
+    # workflow_run: only successful push validations of this repository's main, and only while that
+    # commit is still main's head (a newer commit gets its own run). The step below re-checks all of it.
+    if: >-
+      github.repository == 'marvin-wtt/quasar-repaint' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || (
+        github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_sha == github.sha))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -30,6 +47,7 @@ jobs:
       actions: read
     outputs:
       artifact_id: ${{ steps.validation.outputs.artifact_id }}
+      pending: ${{ steps.plan.outputs.pending }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,7 +55,6 @@ jobs:
       - id: validation
         env:
           GH_TOKEN: ${{ github.token }}
-          VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
         run: |
           [[ "$VALIDATION_RUN_ID" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN_ID" > "$RUNNER_TEMP/validation.json"
@@ -59,7 +76,7 @@ jobs:
         with:
           artifact-ids: ${{ steps.validation.outputs.artifact_id }}
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.validation_run_id }}
+          run-id: ${{ env.VALIDATION_RUN_ID }}
           path: artifacts
           merge-multiple: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -69,10 +86,13 @@ jobs:
       - run: node scripts/release.mjs verify artifacts
         env:
           RELEASE_SHA: ${{ github.sha }}
+      # Versions that were absent from npm when the validation run made its plan.
+      - id: plan
+        run: echo "pending=$(jq -c 'any(.packages[]; .publish)' artifacts/release-manifest.json)" >> "$GITHUB_OUTPUT"
 
   publish:
     needs: verify
-    if: inputs.publish
+    if: needs.verify.outputs.pending == 'true' && (github.event_name == 'workflow_run' || inputs.publish)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: npm-release
@@ -88,7 +108,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact_id }}
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.validation_run_id }}
+          run-id: ${{ env.VALIDATION_RUN_ID }}
           path: artifacts
           merge-multiple: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -115,7 +135,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact_id }}
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.validation_run_id }}
+          run-id: ${{ env.VALIDATION_RUN_ID }}
           path: artifacts
           merge-multiple: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
