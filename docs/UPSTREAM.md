@@ -57,21 +57,6 @@ git -C tmp/contrib-md3e-<topic> log upstream-md3e/main..HEAD
 
 Use the rewritten fix SHA from the split history. Include only required fix/test dependencies. If a fix depends on local restructuring, adapt its source diff to upstream and preserve authorship. Run upstream-compatible tests and inspect the complete PR diff for accidental branding, manifests, vendor, or generated files. Use the analogous core remote/prefix for core fixes. Contributions target a fork of the corresponding original repository, then a PR back to Anoyomoose; a local export is not itself a submitted contribution.
 
-## Cleaning contribution branches and worktrees
-
-Inspect uncommitted changes and commits before removing anything:
-
-```sh
-git -C tmp/contrib-md3e-<topic> status --short
-git log upstream-md3e/main..contrib/md3e-<topic>
-git worktree list
-git worktree remove tmp/contrib-md3e-<topic>
-git branch -d contrib/md3e-<topic>
-git branch -d export/md3e-<topic>
-```
-
-Save work first. Remove worktrees through Git rather than deleting their directories. `-d` can refuse a branch whose changes were cherry-picked or squashed; fetch upstream and verify the accepted fix before deliberately force-deleting that redundant local branch. Do not automate forced deletion. For missing worktree directories, inspect `git worktree prune --dry-run --verbose` before pruning stale records.
-
 ## Dependencies and notices
 
 Material updates follow the [snapshot update procedure](../vendor/material-color-utilities/README.md), independently of the Fresh Paint subtrees. Keeping `vendor/` outside the MD3E subtree avoids dependency files in Fresh Paint contribution exports. No recursive submodule checkout is required. Review registry dependency updates through the lockfile and regression tests.

@@ -34,8 +34,6 @@ Development and playground typechecks use `skipLibCheck: true` for Quasar CLI's 
 
 The [palette fixtures](tests/fixtures/palette/README.md) retain 240 original light/dark palette cases, tested against both ESM and CJS builds. Do not overwrite expected values from the implementation under test. Vendor source integrity is checked separately.
 
-Release tests simulate partial publication, registry integrity conflicts, and GitHub finalization retries without publishing anything. CI additionally prepares an integrity-bound release manifest after the full suite passes; only the manually triggered [release workflow](docs/RELEASING.md) can publish those archives.
-
 ## Changes and pull requests
 
 Keep behavior fixes, branding/packaging, and documentation changes in separate commits. Add focused regression coverage for behavior changes; avoid unrelated formatting or refactoring. Run the relevant checks and explain observable behavior and any compatibility impact in the PR.
