@@ -10,6 +10,7 @@ const cjs = require('../packages/md3e/dist/palette.cjs');
 const baseline = JSON.parse(fs.readFileSync(new URL('./fixtures/palette/baseline.json', import.meta.url), 'utf8'));
 
 test('all 240 original palette cases match rebuilt ESM and CJS output exactly', () => {
+  assert.equal(baseline.length, 240, 'The original palette matrix must not be reduced');
   for (const { hex, oklab, scheme, contrastLevel, tokens } of baseline) {
     const options = { oklab, scheme, contrastLevel };
     const context = JSON.stringify({ hex, ...options });

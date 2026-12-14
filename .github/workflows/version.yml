@@ -1,0 +1,50 @@
+name: Release pull request
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: changesets-main
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.repository == 'marvin-wtt/quasar-repaint' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install isolated Corepack
+        run: |
+          npm install --prefix "$RUNNER_TEMP/release-tools" --no-save --ignore-scripts corepack@0.35.0
+          echo "$RUNNER_TEMP/release-tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: corepack pnpm install --frozen-lockfile --ignore-scripts
+      - id: changesets
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const pending = fs.readdirSync('.changeset').some(f => f.endsWith('.md') && f !== 'README.md');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `pending=${pending}\n`);
+          JS
+      # Changesets v3's version-only action has no npm publication path.
+      - uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        if: steps.changesets.outputs.pending == 'true'
+        with:
+          script: corepack pnpm version:packages
+          pr-title: 'chore: release packages'
+          commit-message: 'chore: version packages'

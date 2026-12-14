@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { integrity, packageNames, registry, repository } from './release.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 process.on('uncaughtException', error => {
@@ -38,25 +39,36 @@ function findNpmCli() {
   return cli;
 }
 const tarballs = {};
+const integrities = {};
 for (const name of ['core', 'md3e']) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, `packages/${name}/package.json`), 'utf8'));
   runPnpm(['--filter', manifest.name, 'pack', '--pack-destination', artifacts]);
   const tarball = path.join(artifacts, `${manifest.name.replace('@', '').replace('/', '-')}-${manifest.version}.tgz`);
   assert(fs.existsSync(tarball), tarball);
   const contents = execFileSync('tar', ['-tf', tarball], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
-  for (const file of ['package/package.json', 'package/README.md', 'package/LICENSE', 'package/dist/index.js', 'package/dist/index.cjs', 'package/dist/index.d.ts', 'package/dist/index.d.cts']) assert(contents.includes(file), file);
+  for (const file of ['package/package.json', 'package/README.md', 'package/LICENSE', 'package/CHANGELOG.md', 'package/dist/index.js', 'package/dist/index.cjs', 'package/dist/index.d.ts', 'package/dist/index.d.cts']) assert(contents.includes(file), file);
   assert(!contents.some(file => /(?:^|\/)node_modules\/|^package\/src\//.test(file)));
   if (name === 'md3e') {
     assert(contents.includes('package/THIRD_PARTY_NOTICES.md'));
     assert(contents.includes('package/dist/theme/base.scss'));
     assert(contents.includes('package/dist/theme/components/QMenu.scss'));
     assert(!contents.includes('package/dist/theme/boot.ts'));
+    for (const file of ['Md3eBtn.md', 'Md3eBtnGroup.md', 'Md3eToolbar.md', 'colors.md']) assert(contents.includes(`package/docs/${file}`));
   }
   const packedManifest = JSON.parse(execFileSync('tar', ['-xOf', tarball, 'package/package.json'], { encoding: 'utf8' }));
   assert(!/(?:workspace:|link:|file:)/.test(JSON.stringify(packedManifest)));
+  assert.equal(packedManifest.name, packageNames[name === 'core' ? 0 : 1]);
+  assert.equal(packedManifest.version, manifest.version);
+  assert.equal(packedManifest.private ?? false, false);
+  assert.equal(packedManifest.publishConfig.access, 'public');
+  assert.equal(packedManifest.publishConfig.registry, registry);
+  assert.equal(packedManifest.repository.url, `git+https://github.com/${repository}.git`);
+  assert.equal(packedManifest.repository.directory, `packages/${name}`);
+  assert.equal(packedManifest.bugs, `https://github.com/${repository}/issues`);
   const readme = execFileSync('tar', ['-xOf', tarball, 'package/README.md'], { encoding: 'utf8' });
   assert(readme.slice(0, 650).includes('Anoyomoose'), 'Original authorship must be prominent in the published README');
   tarballs[name] = tarball;
+  integrities[name] = integrity(fs.readFileSync(tarball));
 }
 
 const consumer = fs.mkdtempSync(path.join(tmpdir(), 'quasar-repaint-packed-'));
@@ -70,7 +82,7 @@ fs.writeFileSync(path.join(consumer, 'package.json'), JSON.stringify({
   },
 }, null, 2));
 console.log(`Installing packed packages into isolated npm consumer: ${consumer}`);
-execFileSync(process.execPath, [findNpmCli(), 'install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', '--cache', path.join(root, 'tmp/npm-cache')], { cwd: consumer, stdio: 'pipe' });
+execFileSync(process.execPath, [findNpmCli(), 'install', '--ignore-scripts', '--strict-peer-deps', '--no-audit', '--no-fund', '--package-lock=false', '--cache', path.join(root, 'tmp/npm-cache')], { cwd: consumer, stdio: 'pipe' });
 const components = ['Md3eBtn', 'Md3eBtnGroup', 'Md3eFab', 'Md3eFabAction', 'Md3eToolbar', 'Md3eSlider'];
 const typeSource = `
 import { freshPaint, type FreshPaintOptions } from '@inscriva/quasar-repaint-core';
@@ -110,6 +122,14 @@ for (const name of ${JSON.stringify(components)}) {
 }
 for (const entry of ['theme/base.scss', 'dist/theme/base.scss']) assert(fs.existsSync(new URL(import.meta.resolve('@inscriva/quasar-repaint-md3e/' + entry))));
 assert(fs.existsSync(md3eTheme().dir));
+const baseline = JSON.parse(fs.readFileSync(${JSON.stringify(path.join(root, 'tests/fixtures/palette/baseline.json'))}, 'utf8'));
+assert.equal(baseline.length, 240);
+const cjsPalette = require('@inscriva/quasar-repaint-md3e/palette');
+for (const { hex, oklab, scheme, contrastLevel, tokens } of baseline) {
+  const options = { oklab, scheme, contrastLevel };
+  assert.deepEqual(generatePaletteFromHex(hex, options), tokens);
+  assert.deepEqual(cjsPalette.generatePaletteFromHex(hex, options), tokens);
+}
 `;
 fs.writeFileSync(path.join(consumer, 'smoke.mjs'), runtime);
 execFileSync(process.execPath, ['smoke.mjs'], { cwd: consumer, stdio: 'pipe' });
@@ -135,5 +155,6 @@ assert(css.includes('--md3-primary'));
 assert(css.includes('.packed-override'));
 assert(css.includes('--consumer-override:1') || css.includes('--consumer-override: 1'));
 assert(!/from\s*["'](?:@quasar-repaint\/material-color-utilities|ok-material-colors)["']/.test(fs.readFileSync(path.join(consumer, 'node_modules/@inscriva/quasar-repaint-md3e/dist/palette.js'), 'utf8')));
-fs.writeFileSync(path.join(artifacts, 'verification.json'), JSON.stringify({ consumer, tarballs, checks: ['pack manifests and notices', 'ESM/CJS runtime exports', 'strict NodeNext .mts/.cts declarations', 'public and legacy Sass exports', 'real isolated Vite/Quasar Sass build with user override'], passed: true }, null, 2) + '\n');
+for (const name of ['core', 'md3e']) assert.equal(integrity(fs.readFileSync(tarballs[name])), integrities[name]);
+fs.writeFileSync(path.join(artifacts, 'verification.json'), JSON.stringify({ consumer, tarballs, integrities, paletteCases: 240, checks: ['pack metadata and notices', 'ESM/CJS runtime exports', 'all 240 original palettes in packed ESM/CJS', 'strict NodeNext .mts/.cts declarations', 'public and legacy Sass exports', 'real isolated Vite/Quasar Sass build with user override'], passed: true }, null, 2) + '\n');
 console.log('Packed ESM/CJS, strict declarations, stylesheet exports and isolated Quasar build passed.');
