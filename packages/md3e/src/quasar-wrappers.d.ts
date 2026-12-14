@@ -1,5 +1,6 @@
 // Quasar's JS wrapper has no standalone declaration outside a prepared CLI app.
-// It returns the supplied callback unchanged; this boot file uses no app parameters.
+// It returns the supplied callback unchanged.
 declare module 'quasar/wrappers' {
-  export function boot<T extends () => void>(callback: T): T
+  import type { App } from 'vue'
+  export function boot<T extends (params: { app: App }) => void>(callback: T): T
 }

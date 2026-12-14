@@ -53,6 +53,7 @@ for (const name of ['core', 'md3e']) {
     assert(contents.includes('package/dist/theme/base.scss'));
     assert(contents.includes('package/dist/theme/components/QMenu.scss'));
     assert(!contents.includes('package/dist/theme/boot.ts'));
+    for (const file of ['dist/components/global.d.ts', 'dist/components/index.js', 'dist/components/index.cjs', 'dist/boot/components.js', 'dist/boot/components.cjs']) assert(contents.includes(`package/${file}`), file);
     for (const file of ['Md3eBtn.md', 'Md3eBtnGroup.md', 'Md3eToolbar.md', 'colors.md']) assert(contents.includes(`package/docs/${file}`));
   }
   const packedManifest = JSON.parse(execFileSync('tar', ['-xOf', tarball, 'package/package.json'], { encoding: 'utf8' }));
@@ -101,6 +102,24 @@ ${components.map(name => `void ${name};`).join('\n')}
 for (const extension of ['mts', 'cts']) fs.writeFileSync(path.join(consumer, `types.${extension}`), typeSource);
 fs.writeFileSync(path.join(consumer, 'tsconfig.json'), JSON.stringify({ compilerOptions: { strict: true, noEmit: true, skipLibCheck: false, target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', types: [] }, files: ['types.mts', 'types.cts'] }, null, 2));
 execFileSync(process.execPath, [path.join(consumer, 'node_modules/typescript/bin/tsc'), '--noEmit'], { cwd: consumer, stdio: 'pipe' });
+// Opt-in global registration: plugin, boot entry and the GlobalComponents augmentation via tsconfig "types".
+const globalSource = `
+import { createApp, type GlobalComponents } from 'vue';
+import { Md3eComponents, MBtn, type Md3eComponentName } from '@inscriva/quasar-repaint-md3e/components';
+import componentsBoot from '@inscriva/quasar-repaint-md3e/boot/components';
+const only: Md3eComponentName[] = ['MBtn', 'MToolbar'];
+createApp({}).use(Md3eComponents).use(Md3eComponents, { components: only });
+void componentsBoot;
+const registered: typeof MBtn = {} as GlobalComponents['MBtn'];
+const props: InstanceType<GlobalComponents['MBtn']>['$props'] = { tonal: true, modelValue: ['a'], value: 'a' };
+// @ts-expect-error -- the augmentation keeps prop checking
+const wrong: InstanceType<GlobalComponents['MBtn']>['$props'] = { tonal: 'yes' };
+${['MBtnGroup', 'MFab', 'MFabAction', 'MSlider', 'MToolbar'].map(name => `void (null as unknown as GlobalComponents['${name}']);`).join('\n')}
+void registered; void props; void wrong;
+`;
+for (const extension of ['mts', 'cts']) fs.writeFileSync(path.join(consumer, `global.${extension}`), globalSource);
+fs.writeFileSync(path.join(consumer, 'tsconfig.global.json'), JSON.stringify({ compilerOptions: { strict: true, noEmit: true, skipLibCheck: false, target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', types: ['@inscriva/quasar-repaint-md3e/components/global'] }, files: ['global.mts', 'global.cts'] }, null, 2));
+execFileSync(process.execPath, [path.join(consumer, 'node_modules/typescript/bin/tsc'), '--noEmit', '-p', 'tsconfig.global.json'], { cwd: consumer, stdio: 'pipe' });
 
 const runtime = `
 import assert from 'node:assert/strict';
@@ -119,6 +138,28 @@ assert.equal(typeof require('@inscriva/quasar-repaint-md3e/boot').default, 'func
 for (const name of ${JSON.stringify(components)}) {
   assert((await import('@inscriva/quasar-repaint-md3e/components/' + name))[name]);
   assert(require('@inscriva/quasar-repaint-md3e/components/' + name)[name]);
+}
+{
+  const { createApp } = await import('vue');
+  const esm = await import('@inscriva/quasar-repaint-md3e/components');
+  const cjs = require('@inscriva/quasar-repaint-md3e/components');
+  for (const { Md3eComponents, MBtn, MToolbar } of [esm, cjs]) {
+    const app = createApp({});
+    app.use(Md3eComponents);
+    assert.deepEqual(Object.keys(app._context.components).sort(), ['MBtn', 'MBtnGroup', 'MFab', 'MFabAction', 'MSlider', 'MToolbar']);
+    assert.equal(app.component('MBtn'), MBtn);
+    const partial = createApp({});
+    partial.use(Md3eComponents, { components: ['MToolbar'] });
+    assert.deepEqual(Object.keys(partial._context.components), ['MToolbar']);
+    assert.equal(partial.component('MToolbar'), MToolbar);
+  }
+  assert.equal(esm.MBtn, (await import('@inscriva/quasar-repaint-md3e/components/Md3eBtn')).MBtn, 'one shared component identity in ESM');
+  for (const bootModule of [await import('@inscriva/quasar-repaint-md3e/boot/components'), require('@inscriva/quasar-repaint-md3e/boot/components')]) {
+    const app = createApp({});
+    bootModule.default({ app });
+    assert.equal(app.component('MSlider'), app._context.components.MSlider);
+    assert.equal(Object.keys(app._context.components).length, 6);
+  }
 }
 for (const entry of ['theme/base.scss', 'dist/theme/base.scss']) assert(fs.existsSync(new URL(import.meta.resolve('@inscriva/quasar-repaint-md3e/' + entry))));
 assert(fs.existsSync(md3eTheme().dir));
@@ -156,7 +197,7 @@ assert(css.includes('.packed-override'));
 assert(css.includes('--consumer-override:1') || css.includes('--consumer-override: 1'));
 assert(!/from\s*["'](?:@quasar-repaint\/material-color-utilities|ok-material-colors)["']/.test(fs.readFileSync(path.join(consumer, 'node_modules/@inscriva/quasar-repaint-md3e/dist/palette.js'), 'utf8')));
 for (const name of ['core', 'md3e']) assert.equal(integrity(fs.readFileSync(tarballs[name])), integrities[name]);
-fs.writeFileSync(path.join(artifacts, 'verification.json'), JSON.stringify({ tarballs: Object.fromEntries(Object.entries(tarballs).map(([name, file]) => [name, path.basename(file)])), integrities, checks: ['pack metadata and notices', 'ESM/CJS runtime exports', 'all 240 original palettes in packed ESM/CJS', 'strict NodeNext .mts/.cts declarations', 'public and legacy Sass exports', 'real isolated Vite/Quasar Sass build with user override'], passed: true }, null, 2) + '\n');
+fs.writeFileSync(path.join(artifacts, 'verification.json'), JSON.stringify({ tarballs: Object.fromEntries(Object.entries(tarballs).map(([name, file]) => [name, path.basename(file)])), integrities, checks: ['pack metadata and notices', 'ESM/CJS runtime exports', 'all 240 original palettes in packed ESM/CJS', 'strict NodeNext .mts/.cts declarations', 'opt-in global component plugin, boot and typings', 'public and legacy Sass exports', 'real isolated Vite/Quasar Sass build with user override'], passed: true }, null, 2) + '\n');
 // Kept on failure for inspection; removed once everything has passed.
 fs.rmSync(consumer, { recursive: true, force: true });
 console.log('Packed ESM/CJS, strict declarations, stylesheet exports and isolated Quasar build passed.');

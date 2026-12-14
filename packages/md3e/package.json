@@ -25,6 +25,19 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./components": {
+      "import": {
+        "types": "./dist/components/index.d.ts",
+        "default": "./dist/components/index.js"
+      },
+      "require": {
+        "types": "./dist/components/index.d.cts",
+        "default": "./dist/components/index.cjs"
+      }
+    },
+    "./components/global": {
+      "types": "./dist/components/global.d.ts"
+    },
     "./components/Md3eBtn": {
       "import": {
         "types": "./dist/components/Md3eBtn.d.ts",
@@ -95,6 +108,16 @@
         "default": "./dist/theme/boot.cjs"
       }
     },
+    "./boot/components": {
+      "import": {
+        "types": "./dist/boot/components.d.ts",
+        "default": "./dist/boot/components.js"
+      },
+      "require": {
+        "types": "./dist/boot/components.d.cts",
+        "default": "./dist/boot/components.cjs"
+      }
+    },
     "./palette": {
       "import": {
         "types": "./dist/palette.d.ts",
@@ -115,7 +138,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node copy-types.mjs",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit"
   },

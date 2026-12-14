@@ -178,6 +178,30 @@ app.component('Md3eBtn', Md3eBtn)
 app.component('MBtn', MBtn)
 ```
 
+Or register all of them (or a subset) at once with the `Md3eComponents` plugin, under their `M...` names:
+
+```ts
+import { Md3eComponents } from '@inscriva/quasar-repaint-md3e/components'
+
+app.use(Md3eComponents) // MBtn, MBtnGroup, MFab, MFabAction, MSlider, MToolbar
+app.use(Md3eComponents, { components: ['MBtn', 'MToolbar'] }) // only these
+```
+
+In a Quasar CLI app, the opt-in boot file does the same for all six (add it next to the theme boot file):
+
+```js
+// quasar.config
+boot: ['~@inscriva/quasar-repaint-md3e/boot', '~@inscriva/quasar-repaint-md3e/boot/components'],
+```
+
+For type checking of globally registered components (`vue-tsc`, IDEs), add the opt-in typings to `tsconfig.json`:
+
+```json
+{ "compilerOptions": { "types": ["@inscriva/quasar-repaint-md3e/components/global"] } }
+```
+
+This requires `moduleResolution` `bundler`, `node16` or `nodenext`. Alternatively, reference it from any `.d.ts` in your project: `/// <reference types="@inscriva/quasar-repaint-md3e/components/global" />`.
+
 In templates, use the kebab-case name:
 
 ```html

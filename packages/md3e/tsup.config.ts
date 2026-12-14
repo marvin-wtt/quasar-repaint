@@ -6,6 +6,8 @@ export default defineConfig({
       index: 'src/index.ts',
       palette: 'src/palette.ts',
       'theme/boot': 'src/theme/boot.ts',
+      'boot/components': 'src/boot/components.ts',
+      'components/index': 'src/components/index.ts',
       'components/Md3eBtn': 'src/components/Md3eBtn.ts',
       'components/Md3eBtnGroup': 'src/components/Md3eBtnGroup.ts',
       'components/Md3eFab': 'src/components/Md3eFab.ts',
