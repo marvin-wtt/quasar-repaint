@@ -48,8 +48,11 @@ jobs:
         run: corepack pnpm exec playwright install chromium firefox
       - run: corepack pnpm test:browser
       - run: corepack pnpm test:package
-      - run: node scripts/release.mjs prepare artifacts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # Only the Linux archives are released.
+      - if: runner.os == 'Linux'
+        run: node scripts/release.mjs prepare artifacts
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-${{ matrix.os }}-${{ github.run_attempt }}
           retention-days: 30
@@ -58,11 +61,10 @@ jobs:
             artifacts/*.tgz
             artifacts/release-manifest.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: failure()
         with:
-          name: validation-${{ matrix.os }}
-          if-no-files-found: warn
+          name: validation-${{ matrix.os }}-${{ github.run_attempt }}
+          if-no-files-found: ignore
           path: |
-            artifacts/
             playwright-report/
             test-results/

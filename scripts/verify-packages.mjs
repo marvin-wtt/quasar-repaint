@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { integrity, packageNames, registry, repository } from './release.mjs';
+import { archiveName, integrity, packageNames, registry, repository } from './release.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 process.on('uncaughtException', error => {
@@ -43,7 +43,7 @@ const integrities = {};
 for (const name of ['core', 'md3e']) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, `packages/${name}/package.json`), 'utf8'));
   runPnpm(['--filter', manifest.name, 'pack', '--pack-destination', artifacts]);
-  const tarball = path.join(artifacts, `${manifest.name.replace('@', '').replace('/', '-')}-${manifest.version}.tgz`);
+  const tarball = path.join(artifacts, archiveName(manifest.name, manifest.version));
   assert(fs.existsSync(tarball), tarball);
   const contents = execFileSync('tar', ['-tf', tarball], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   for (const file of ['package/package.json', 'package/README.md', 'package/LICENSE', 'package/CHANGELOG.md', 'package/dist/index.js', 'package/dist/index.cjs', 'package/dist/index.d.ts', 'package/dist/index.d.cts']) assert(contents.includes(file), file);
@@ -156,5 +156,7 @@ assert(css.includes('.packed-override'));
 assert(css.includes('--consumer-override:1') || css.includes('--consumer-override: 1'));
 assert(!/from\s*["'](?:@quasar-repaint\/material-color-utilities|ok-material-colors)["']/.test(fs.readFileSync(path.join(consumer, 'node_modules/@inscriva/quasar-repaint-md3e/dist/palette.js'), 'utf8')));
 for (const name of ['core', 'md3e']) assert.equal(integrity(fs.readFileSync(tarballs[name])), integrities[name]);
-fs.writeFileSync(path.join(artifacts, 'verification.json'), JSON.stringify({ consumer, tarballs, integrities, paletteCases: 240, checks: ['pack metadata and notices', 'ESM/CJS runtime exports', 'all 240 original palettes in packed ESM/CJS', 'strict NodeNext .mts/.cts declarations', 'public and legacy Sass exports', 'real isolated Vite/Quasar Sass build with user override'], passed: true }, null, 2) + '\n');
+fs.writeFileSync(path.join(artifacts, 'verification.json'), JSON.stringify({ tarballs: Object.fromEntries(Object.entries(tarballs).map(([name, file]) => [name, path.basename(file)])), integrities, checks: ['pack metadata and notices', 'ESM/CJS runtime exports', 'all 240 original palettes in packed ESM/CJS', 'strict NodeNext .mts/.cts declarations', 'public and legacy Sass exports', 'real isolated Vite/Quasar Sass build with user override'], passed: true }, null, 2) + '\n');
+// Kept on failure for inspection; removed once everything has passed.
+fs.rmSync(consumer, { recursive: true, force: true });
 console.log('Packed ESM/CJS, strict declarations, stylesheet exports and isolated Quasar build passed.');

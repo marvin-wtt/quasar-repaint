@@ -48,12 +48,14 @@ jobs:
             (.event == "push" or .event == "workflow_dispatch") and
             .status == "completed" and .conclusion == "success"
           ' "$RUNNER_TEMP/validation.json"
-          attempt=$(jq -r '.run_attempt' "$RUNNER_TEMP/validation.json")
-          artifact_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN_ID/artifacts" \
-            --jq ".artifacts[] | select(.name == \"packages-ubuntu-latest-$attempt\" and .expired == false) | .id")
+          # Re-running only failed jobs (e.g. Windows) keeps the Linux artifact of an earlier attempt,
+          # so take the newest attempt that uploaded one rather than the run's latest attempt.
+          artifact_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN_ID/artifacts?per_page=100" --jq '
+            [.artifacts[] | select((.name | test("^packages-ubuntu-latest-[0-9]+$")) and .expired == false)]
+            | max_by(.name | ltrimstr("packages-ubuntu-latest-") | tonumber) | .id // empty')
           [[ "$artifact_id" =~ ^[0-9]+$ ]]
           echo "artifact_id=$artifact_id" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
           artifact-ids: ${{ steps.validation.outputs.artifact_id }}
           github-token: ${{ github.token }}
@@ -82,7 +84,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact_id }}
           github-token: ${{ github.token }}
@@ -109,7 +111,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact_id }}
           github-token: ${{ github.token }}

@@ -10,8 +10,8 @@
   "scripts": {
     "build": "corepack pnpm -r --filter \"./vendor/**\" --filter \"./packages/**\" run build",
     "typecheck": "corepack pnpm -r --filter \"./vendor/**\" --filter \"./packages/**\" run typecheck",
-    "lint": "eslint packages/core/src packages/md3e/src scripts tests",
-    "test": "node --test tests/core.test.mjs tests/palette.test.mjs tests/sass.test.mjs tests/vendor.test.mjs tests/release.test.mjs",
+    "lint": "eslint packages/core/src packages/md3e/src apps/playground/src scripts tests playwright.config.ts",
+    "test": "node --test \"tests/*.test.mjs\"",
     "dev": "corepack pnpm --filter @quasar-repaint/playground dev",
     "build:playground": "corepack pnpm --filter @quasar-repaint/playground build",
     "test:browser": "playwright test",
@@ -19,7 +19,6 @@
     "changeset": "changeset",
     "version:packages": "node scripts/version-packages.mjs"
   },
-  "dependencies": {},
   "devDependencies": {
     "@types/node": "24.13.2",
     "@playwright/test": "1.66.0",

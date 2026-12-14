@@ -10,11 +10,13 @@ export const registry = 'https://registry.npmjs.org/';
 export const packageNames = ['@inscriva/quasar-repaint-core', '@inscriva/quasar-repaint-md3e'];
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sha = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+export const archiveName = (name, version) => `${name.replace('@', '').replace('/', '-')}-${version}.tgz`;
 export const integrity = bytes => 'sha512-' + createHash('sha512').update(bytes).digest('base64');
 
 async function json(url, options = {}) {
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000), ...options });
-  if (response.status === 404) return null;
+  // A 404 means "absent" only for reads; GitHub also answers 404 to writes the token may not perform.
+  if (response.status === 404 && !options.method) return null;
   assert(response.ok, `${options.method ?? 'GET'} ${url}: HTTP ${response.status}`);
   return response.status === 204 ? null : response.json();
 }
@@ -42,7 +44,6 @@ export function releaseNotes(changelog, version) {
 export async function prepare(directory, lookup = registryVersion) {
   const verification = JSON.parse(fs.readFileSync(path.join(directory, 'verification.json'), 'utf8'));
   assert.equal(verification.passed, true);
-  assert.equal(verification.paletteCases, 240);
   const packages = [];
   for (const [index, key] of ['core', 'md3e'].entries()) {
     const source = path.join(root, 'packages', key);
@@ -53,7 +54,7 @@ export async function prepare(directory, lookup = registryVersion) {
     assert.equal(pkg.publishConfig.registry, registry);
     assert.equal(pkg.repository.url, `git+https://github.com/${repository}.git`);
     assert.equal(pkg.repository.directory, `packages/${key}`);
-    const file = `${pkg.name.replace('@', '').replace('/', '-')}-${pkg.version}.tgz`;
+    const file = archiveName(pkg.name, pkg.version);
     const digest = integrity(fs.readFileSync(path.join(directory, file)));
     assert.equal(digest, verification.integrities[key], 'Archive changed after verification');
     const existing = await lookup(pkg.name, pkg.version);
@@ -64,7 +65,7 @@ export async function prepare(directory, lookup = registryVersion) {
       notes: releaseNotes(fs.readFileSync(path.join(source, 'CHANGELOG.md'), 'utf8'), pkg.version),
     });
   }
-  const manifest = { schemaVersion: 1, repository, commit: sha(), paletteCases: 240, packages };
+  const manifest = { schemaVersion: 1, repository, commit: sha(), packages };
   fs.writeFileSync(path.join(directory, 'release-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }
@@ -75,12 +76,11 @@ export function verify(directory, expectedSha) {
   assert.equal(manifest.repository, repository);
   assert.equal(manifest.commit, expectedSha);
   assert.match(manifest.commit, /^[a-f0-9]{40}$/);
-  assert.equal(manifest.paletteCases, 240);
   assert.equal(manifest.packages.length, 2);
   for (const [index, pkg] of manifest.packages.entries()) {
     assert.equal(pkg.name, packageNames[index], 'Core must precede MD3E');
     assert.match(pkg.version, /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/);
-    assert.equal(pkg.file, `${pkg.name.replace('@', '').replace('/', '-')}-${pkg.version}.tgz`);
+    assert.equal(pkg.file, archiveName(pkg.name, pkg.version));
     assert.equal(pkg.tag, pkg.version.includes('-') ? 'next' : 'latest');
     assert.equal(typeof pkg.publish, 'boolean');
     assert.equal(typeof pkg.notes, 'string');

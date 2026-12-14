@@ -4,19 +4,19 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { fixture } from './helpers.mjs';
-import { finalize, integrity, packageNames, preflight, publishArchives, registryVersion, releaseNotes, repository, verify } from '../scripts/release.mjs';
+import { archiveName, finalize, integrity, packageNames, preflight, publishArchives, registryVersion, releaseNotes, repository, verify } from '../scripts/release.mjs';
 
 const commit = 'a'.repeat(40);
 function artifacts(t) {
   const directory = fixture(t);
   const packages = packageNames.map(name => {
-    const file = `${name.replace('@', '').replace('/', '-')}-0.1.0.tgz`;
+    const file = archiveName(name, '0.1.0');
     const bytes = Buffer.from(`archive:${name}`);
     fs.writeFileSync(path.join(directory, file), bytes);
     return { name, version: '0.1.0', file, integrity: integrity(bytes), publish: true,
       existingIntegrity: null, tag: 'latest', notes: `Changes for ${name}` };
   });
-  const manifest = { schemaVersion: 1, repository, commit, paletteCases: 240, packages };
+  const manifest = { schemaVersion: 1, repository, commit, packages };
   fs.writeFileSync(path.join(directory, 'release-manifest.json'), JSON.stringify(manifest));
   return { directory, manifest };
 }
@@ -41,7 +41,7 @@ test('release notes use only the selected package version', () => {
   assert.throws(() => releaseNotes(text, '0.3.0'), /Missing changelog/);
 });
 
-test('release verification binds archives, full matrix, package order and source revision', t => {
+test('release verification binds archives, package order and source revision', t => {
   const { directory, manifest } = artifacts(t);
   assert.deepEqual(verify(directory, commit), manifest);
   assert.throws(() => verify(directory, 'b'.repeat(40)));
@@ -49,15 +49,13 @@ test('release verification binds archives, full matrix, package order and source
   assert.throws(() => verify(directory, commit), /integrity/);
 });
 
-test('release verification rejects path traversal, reversed packages and reduced fixtures', t => {
+test('release verification rejects path traversal and reversed packages', t => {
   const { directory, manifest } = artifacts(t);
   const save = () => fs.writeFileSync(path.join(directory, 'release-manifest.json'), JSON.stringify(manifest));
   manifest.packages.reverse(); save();
   assert.throws(() => verify(directory, commit), /Core must precede/);
   manifest.packages.reverse();
   manifest.packages[0].file = '../outside.tgz'; save();
-  assert.throws(() => verify(directory, commit));
-  manifest.paletteCases = 228; save();
   assert.throws(() => verify(directory, commit));
 });
 

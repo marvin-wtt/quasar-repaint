@@ -12,7 +12,7 @@ Enable **Settings → Actions → General → Allow GitHub Actions to create and
 
 `ci.yml` runs the [complete contributor suite](../CONTRIBUTING.md#validation) on Windows and Linux: build, types, lint, source/dist Sass with both implementations, all 240 original palette cases in ESM/CJS, the production playground, browser tests, and isolated npm consumers. Packed consumers also compare all 240 palettes in both formats, check strict NodeNext declarations, entry points, metadata, notices, stylesheet assets, and a real Quasar build.
 
-After those checks, CI records archive SHA-512 digests, the source commit, changelog entries, and which versions are absent from npm in `release-manifest.json`. The successful artifact is named `packages-ubuntu-latest-<run-attempt>` (a Windows equivalent is retained too), with 30-day retention. Packages already present when the plan was made are not released again; their recorded registry integrity is checked instead. This preserves independent releases even when an unchanged package's local documentation or build differs.
+After those checks, CI records archive SHA-512 digests, the source commit, changelog entries, and which versions are absent from npm in `release-manifest.json`. The successful artifact is named `packages-ubuntu-latest-<run-attempt>`, with 30-day retention; the release uses the newest attempt that uploaded one, so re-running only failed jobs is safe. Packages already present when the plan was made are not released again; their recorded registry integrity is checked instead. This preserves independent releases even when an unchanged package's local documentation or build differs.
 
 Publication uses the **exact Linux archives from that successful matrix run**. There is no dependency install, rebuild, or repack in the publication job. Release builds do not restore dependency caches. Use an artifact from the current `main` commit; PR/fork runs, unsuccessful runs, other workflows, changed archives, and expired artifacts are rejected.
 
@@ -45,9 +45,9 @@ After pushing the release infrastructure, obtain a successful `ci.yml` run for t
 
 ```powershell
 $validationRun = 'RUN_ID'
-$attempt = gh api "repos/marvin-wtt/quasar-repaint/actions/runs/$validationRun" --jq .run_attempt
+$artifact = gh api "repos/marvin-wtt/quasar-repaint/actions/runs/$validationRun/artifacts?per_page=100" --jq '[.artifacts[] | select(.name | test("^packages-ubuntu-latest-[0-9]+$"))] | max_by(.name | ltrimstr("packages-ubuntu-latest-") | tonumber) | .name'
 $releaseArtifacts = "artifacts/bootstrap-$validationRun"
-gh run download $validationRun --repo marvin-wtt/quasar-repaint --name "packages-ubuntu-latest-$attempt" --dir $releaseArtifacts
+gh run download $validationRun --repo marvin-wtt/quasar-repaint --name $artifact --dir $releaseArtifacts
 node scripts/release.mjs verify $releaseArtifacts
 ```
 

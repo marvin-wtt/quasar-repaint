@@ -38,7 +38,6 @@
   "peerDependencies": {
     "vite": "^8.3.8"
   },
-  "devDependencies": {},
   "author": "Anoyomoose",
   "publishConfig": {
     "access": "public",
