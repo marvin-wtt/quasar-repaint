@@ -1,5 +1,11 @@
 # @inscriva/quasar-repaint-md3e
 
+## 0.2.0
+
+### Minor Changes
+
+- ebf1321: Add opt-in global registration of the MD3E wrappers: the `Md3eComponents` Vue plugin (from `@inscriva/quasar-repaint-md3e/components`, optionally limited to a list of components), the `@inscriva/quasar-repaint-md3e/boot/components` Quasar boot file, and `GlobalComponents` typings via `@inscriva/quasar-repaint-md3e/components/global` in tsconfig `types`.
+
 ## 0.1.0
 
 - Begin independent maintenance of Anoyomoose's MD3 Expressive theme, preserving its upstream history and attribution.
